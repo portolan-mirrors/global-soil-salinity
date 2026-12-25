@@ -254,7 +254,19 @@ def write_classes_cog(raw: Path, out: Path) -> dict:
 def record_facts(up: dict) -> dict:
     """The facts of the record version a state's bytes came from, so an item
     a multi-run sync has not reached yet still cites its own version."""
-    return {k: up[k] for k in ("record", "doi", "version", "title", "publication_date")}
+    return {k: up[k] for k in ("record", "doi", "version", "title", "publication_date",
+                               "creators")}
+
+
+def retarget(st: dict, up: dict) -> dict | None:
+    """A state whose bytes are this record's file, with this record's facts
+    (a new version with the same file, or an in-place metadata edit); None
+    when nothing changes or the bytes are not this record's."""
+    f = next((f for f in up["files"] if f["key"] == st["key"]), None)
+    if f is None or f["md5"] != st["md5"]:
+        return None
+    new = dict(st, record=up["record"], record_facts=record_facts(up))
+    return None if new == st else new
 
 
 def convert(up: dict, f: dict, src_dir: Path) -> dict:
@@ -349,9 +361,10 @@ def main() -> int:
         sp = STATE / (Path(f["key"]).stem + ".json")
         have = current(sp, f, up["record"])
         if have and not args.only:
-            if have["record"] != up["record"]:
-                save(sp, dict(have, record=up["record"], record_facts=record_facts(up)))
-                print(f"{f['key']}: same bytes, now in record {up['record']}")
+            moved = retarget(have, up)
+            if moved:
+                save(sp, moved)
+                print(f"{f['key']}: same bytes; record facts of {up['record']}")
             continue
         if args.available and not args.download:
             got = args.src / f["key"]

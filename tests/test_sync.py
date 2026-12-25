@@ -69,6 +69,22 @@ check("an unfinished earlier run is a change", (p["changed"], p["due"]), (True, 
 p = sync.plan(copy.deepcopy(state), state, {A: "a", B: None})
 check("a state from an older converter is due", p["due"], [B])
 
+sys.path.insert(0, str(ROOT / "tools"))
+import make_cogs  # noqa: E402
+
+st = {"key": A, "md5": "a", "record": "100",
+      "record_facts": make_cogs.record_facts(dict(state, creators=[{"name": "One"}]))}
+edited = dict(copy.deepcopy(state), title="new title", creators=[{"name": "One"}])
+moved = make_cogs.retarget(st, edited)
+check("an in-place title edit reaches the state",
+      (moved or {}).get("record_facts", {}).get("title"), "new title")
+check("a retargeted state is not retargeted again", make_cogs.retarget(moved, edited), None)
+newer = rec("300", [(A, "a2")])
+check("bytes of an older record keep their facts", make_cogs.retarget(st, newer), None)
+moved = make_cogs.retarget(st, dict(rec("300", [(A, "a")]), creators=[{"name": "Two"}]))
+check("same bytes in a new version take its creators",
+      moved["record_facts"]["creators"], [{"name": "Two"}])
+
 try:
     sync.plan(rec("300", [("SAR_2024.tif", "x")]), state, have)
     failures.append("an unknown file name did not stop the plan")

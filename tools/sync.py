@@ -57,11 +57,15 @@ LIMIT = 8     # files per CI run: about 3.5 GB of COGs on the runner, under an h
 
 
 def state_md5s() -> dict[str, str]:
+    """Each state's md5; None for a state an older converter (or older class
+    edges) made, so that the file is due again."""
     from make_cogs import CONVERTER
     out = {}
     for p in (STATE / "cogs").glob("*.json"):
         st = json.loads(p.read_text())
-        out[st["key"]] = st["md5"] if st.get("converter") == CONVERTER else None
+        fresh = st.get("converter") == CONVERTER and st["stats"].get("class_edges") == \
+            layers.edges_raw(layers.parse(st["key"])["var"])
+        out[st["key"]] = st["md5"] if fresh else None
     return out
 
 
@@ -135,13 +139,12 @@ def main() -> int:
     for key in summary["dropped"]:
         (STATE / "cogs" / f"{Path(key).stem}.json").unlink(missing_ok=True)
     files = {f["key"]: f for f in probe["files"]}
-    # Files whose bytes did not change take the new record id, with no request.
+    # Files whose bytes did not change take the new record's id and facts
+    # (a new version, or an in-place edit of the same record), with no request.
     for p in (STATE / "cogs").glob("*.json"):
-        st = json.loads(p.read_text())
-        f = files.get(st["key"])
-        if f and f["md5"] == st["md5"] and st["record"] != probe["record"]:
-            make_cogs.save(p, dict(st, record=probe["record"],
-                                   record_facts=make_cogs.record_facts(probe)))
+        moved = make_cogs.retarget(json.loads(p.read_text()), probe)
+        if moved:
+            make_cogs.save(p, moved)
     for i, key in enumerate(take, 1):
         zenodo.download(probe["record"], files[key], SRC)
         make_cogs.save(STATE / "cogs" / f"{Path(key).stem}.json",

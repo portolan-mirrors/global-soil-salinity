@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import docs  # noqa: E402
 import layers  # noqa: E402
+import make_cogs  # noqa: E402
 from make_cogs import CONVERTER  # noqa: E402
 
 CATALOG = ROOT / "catalog"
@@ -229,13 +230,20 @@ def pending(up: dict) -> dict[str, list[str]]:
     """Upstream files a sync has not converted yet: ``new`` (no state) and
     ``changed`` (the state is of older bytes). Their items are absent or
     describe the older bytes the bucket still holds."""
-    have = {}
+    have, states = {}, {}
     for p in (STATE / "cogs").glob("*.json"):
         st = json.loads(p.read_text())
         have[st["key"]] = st["md5"]
+        states[st["key"]] = st
     files = {f["key"]: f["md5"] for f in up["files"]}
     return {"new": sorted(set(files) - set(have)),
-            "changed": sorted(k for k in files if k in have and have[k] != files[k])}
+            "changed": sorted(k for k in files if k in have and have[k] != files[k]),
+            # made by an older tools/make_cogs.py: its item still describes the
+            # COGs in the bucket, until a sync re-makes them
+            "outdated": sorted(k for k, st in states.items()
+                               if st.get("converter") != CONVERTER
+                               or st["stats"].get("class_edges")
+                               != layers.edges_raw(layers.parse(k)["var"]))}
 
 
 def load(up: dict) -> list[Variable]:
@@ -247,16 +255,16 @@ def load(up: dict) -> list[Variable]:
         if not f:
             raise SystemExit(f"state/cogs/{p.name}: {st['key']} is not in state/upstream.json "
                              "(dropped upstream): run tools/sync.py")
-        if f["md5"] == st["md5"] and st["record"] != up["record"]:
+        if f["md5"] == st["md5"] and st.get("record_facts") is not None \
+                and st["record_facts"] != make_cogs.record_facts(up):
             raise SystemExit(f"state/cogs/{p.name}: same bytes as record {up['record']} but "
-                             f"names record {st['record']}: run tools/sync.py")
-        if st.get("converter") != CONVERTER or \
-                st["stats"].get("class_edges") != layers.edges_raw(layers.parse(st["key"])["var"]):
-            raise SystemExit(f"state/cogs/{p.name} is from an older converter or class edges: "
-                             "run tools/make_cogs.py")
+                             "older record facts: run tools/sync.py")
+        if "record_facts" not in st or "class_edges" not in st["stats"]:
+            raise SystemExit(f"state/cogs/{p.name} lacks fields this generator needs: run "
+                             "tools/make_cogs.py")
         years.append(Year(st, up))
     waiting = pending(up)
-    if waiting["new"] or waiting["changed"]:
+    if any(waiting.values()):
         print(f"note: not converted yet: {waiting}", file=sys.stderr)
     out = []
     for var, v in layers.VARIABLES.items():
