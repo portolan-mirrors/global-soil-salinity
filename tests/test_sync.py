@@ -63,6 +63,12 @@ check("re-made and new files are due, newest first; dropped listed", (p["due"], 
 p = sync.plan(copy.deepcopy(state), state, {A: "a"})
 check("a file with no state is due", (p["changed"], p["due"]), (True, [B]))
 
+p = sync.plan(copy.deepcopy(state), state, have, pending=True)
+check("an unfinished earlier run is a change", (p["changed"], p["due"]), (True, []))
+
+p = sync.plan(copy.deepcopy(state), state, {A: "a", B: None})
+check("a state from an older converter is due", p["due"], [B])
+
 try:
     sync.plan(rec("300", [("SAR_2024.tif", "x")]), state, have)
     failures.append("an unknown file name did not stop the plan")

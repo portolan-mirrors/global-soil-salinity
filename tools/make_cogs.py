@@ -24,6 +24,7 @@ uploads them).
     python tools/make_cogs.py --only ECe_1980.tif
     python tools/make_cogs.py --src DIR          # where the downloads are (default work/src)
     python tools/make_cogs.py --download         # fetch missing sources first, one at a time
+    python tools/make_cogs.py --available        # only the sources already downloaded
     python tools/make_cogs.py --drop-source      # delete each source once converted
 """
 from __future__ import annotations
@@ -53,6 +54,9 @@ ROWS = 1080            # rows per block read for classes and statistics
 BINS = 1 << 22         # value histogram length (raw values up to ~4.2 million)
 PCTS = [1, 2, 5, 25, 50, 75, 95, 98, 99, 99.9]
 THREADS = os.environ.get("GDAL_THREADS", "16")
+# Bumped when the COGs this tool writes change; a state from an older
+# converter is re-made.
+CONVERTER = 2
 
 
 def digests(path: Path) -> dict:
@@ -76,7 +80,13 @@ def overviews(ds) -> list[list[int]]:
     return [[b.GetOverview(i).YSize, b.GetOverview(i).XSize] for i in range(b.GetOverviewCount())]
 
 
-def write_data_cog(src_path: Path, out: Path, var: str) -> dict:
+def set_stats(band, st: dict) -> None:
+    """Embed GDAL's band statistics (validators and readers look for them)."""
+    for k in ("minimum", "maximum", "mean", "stddev", "valid_percent"):
+        band.SetMetadataItem(f"STATISTICS_{k.upper()}", repr(float(st[k])))
+
+
+def write_data_cog(src_path: Path, out: Path, var: str, raw_stats: dict) -> dict:
     tmp = out.with_name("data.tmp.tif")
     src = gdal.Open(str(src_path))
     sb = src.GetRasterBand(1)
@@ -89,6 +99,7 @@ def write_data_cog(src_path: Path, out: Path, var: str) -> dict:
     vb.SetScale(layers.SCALE)
     vb.SetOffset(0)
     vb.SetUnitType(layers.VARIABLES[var]["unit"])
+    set_stats(vb, raw_stats)    # of the stored integers, as GDAL computes them
     vb = None
     gdal.Translate(str(tmp), vrt, options=gdal.TranslateOptions(
         format="COG",
@@ -105,21 +116,32 @@ def write_data_cog(src_path: Path, out: Path, var: str) -> dict:
     if cb.GetScale() != layers.SCALE or cb.GetNoDataValue() != layers.NODATA \
             or cb.GetUnitType() != layers.VARIABLES[var]["unit"]:
         raise SystemExit(f"{tmp}: scale {cb.GetScale()} / nodata {cb.GetNoDataValue()} not set")
+    if cb.GetMetadataItem("STATISTICS_VALID_PERCENT") is None:
+        raise SystemExit(f"{tmp}: the statistics were not embedded")
     ovs = overviews(cog)
-    cog = src = None
+    cog = cb = None
+    verify_lossless(src_path, tmp)
+    src = None
     os.replace(tmp, out)
     return {"overviews": ovs, "warnings": warnings, **digests(out)}
 
 
-def classes_and_stats(src_path: Path, var: str, tmp_dir: Path,
-                      cog_path: Path) -> tuple[Path, dict]:
-    """Classify every pixel and gather exact statistics in one pass, and
-    check that the data COG holds exactly the source's values."""
+def verify_lossless(src_path: Path, cog_path: Path) -> None:
+    """Every row of the COG equals the source's."""
+    src, cog = gdal.Open(str(src_path)), gdal.Open(str(cog_path))
+    sb, cb = src.GetRasterBand(1), cog.GetRasterBand(1)
+    nx, ny = src.RasterXSize, src.RasterYSize
+    for y in range(0, ny, ROWS):
+        h = min(ROWS, ny - y)
+        if not np.array_equal(sb.ReadAsArray(0, y, nx, h), cb.ReadAsArray(0, y, nx, h)):
+            raise SystemExit(f"{cog_path}: rows {y}-{y + h} differ from {src_path}")
+
+
+def classes_and_stats(src_path: Path, var: str, tmp_dir: Path) -> tuple[Path, dict]:
+    """Classify every pixel and gather exact statistics in one pass."""
     edges = np.array(layers.edges_raw(var), dtype=np.uint32)
     src = gdal.Open(str(src_path))
     band = src.GetRasterBand(1)
-    cog = gdal.Open(str(cog_path))
-    cog_band = cog.GetRasterBand(1)
     nx, ny = src.RasterXSize, src.RasterYSize
     gtiff = tmp_dir / "classes.raw.tif"
     drv = gdal.GetDriverByName("GTiff")
@@ -148,8 +170,6 @@ def classes_and_stats(src_path: Path, var: str, tmp_dir: Path,
     for y in range(0, ny, ROWS):
         h = min(ROWS, ny - y)
         a = band.ReadAsArray(0, y, nx, h)
-        if not np.array_equal(a, cog_band.ReadAsArray(0, y, nx, h)):
-            raise SystemExit(f"{cog_path}: rows {y}-{y + h} differ from {src_path}")
         valid = a != layers.NODATA
         v = a[valid]
         cols_any |= valid.any(axis=0)
@@ -171,8 +191,6 @@ def classes_and_stats(src_path: Path, var: str, tmp_dir: Path,
             over += v.size - inside.size
             hist += np.bincount(inside, minlength=BINS)[:BINS]
             classes += np.bincount(cls[valid], minlength=len(edges) + 2)[1:]
-    ob.FlushCache()
-    out = ob = None
     if n == 0:
         raise SystemExit(f"{src_path}: no valid pixel")
     if over:
@@ -194,7 +212,7 @@ def classes_and_stats(src_path: Path, var: str, tmp_dir: Path,
         "mean": round(mean * s, 4),
         "stddev": round(std * s, 4),
         "raw": {"minimum": vmin, "maximum": vmax, "mean": round(mean, 2),
-                "stddev": round(std, 2)},
+                "stddev": round(std, 2), "valid_percent": round(100 * n / (nx * ny), 3)},
         "percentiles": pct,
         "classes": [int(c) for c in classes],
         "class_edges": [int(e) for e in edges],
@@ -202,6 +220,15 @@ def classes_and_stats(src_path: Path, var: str, tmp_dir: Path,
         "window": [min(rows_valid), max(rows_valid), int(np.flatnonzero(cols_any)[0]),
                    int(np.flatnonzero(cols_any)[-1])],
     }
+    values = np.arange(1, len(classes) + 1)
+    cmean = float((values * classes).sum() / n)
+    set_stats(ob, {
+        "minimum": int(values[classes > 0].min()), "maximum": int(values[classes > 0].max()),
+        "mean": round(cmean, 6),
+        "stddev": round(float(((values - cmean) ** 2 * classes).sum() / n) ** 0.5, 6),
+        "valid_percent": stats["valid_percent"]})
+    ob.FlushCache()
+    out = ob = None
     return gtiff, stats
 
 
@@ -215,6 +242,8 @@ def write_classes_cog(raw: Path, out: Path) -> dict:
     ds = gdal.Open(str(tmp))
     if ds.GetRasterBand(1).GetColorTable() is None:
         raise SystemExit(f"{tmp}: lost its colour table")
+    if ds.GetRasterBand(1).GetMetadataItem("STATISTICS_VALID_PERCENT") is None:
+        raise SystemExit(f"{tmp}: the statistics were not embedded")
     ovs = overviews(ds)
     ds = None
     os.replace(tmp, out)
@@ -222,7 +251,14 @@ def write_classes_cog(raw: Path, out: Path) -> dict:
     return {"overviews": ovs, "warnings": warnings, **digests(out)}
 
 
-def convert(record: str, f: dict, src_dir: Path) -> dict:
+def record_facts(up: dict) -> dict:
+    """The facts of the record version a state's bytes came from, so an item
+    a multi-run sync has not reached yet still cites its own version."""
+    return {k: up[k] for k in ("record", "doi", "version", "title", "publication_date")}
+
+
+def convert(up: dict, f: dict, src_dir: Path) -> dict:
+    record = up["record"]
     meta = layers.parse(f["key"])
     src_path = src_dir / f["key"]
     if not src_path.exists() or src_path.stat().st_size != f["size"]:
@@ -232,8 +268,8 @@ def convert(record: str, f: dict, src_dir: Path) -> dict:
     outdir = DATA / meta["dir"]
     outdir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    data = write_data_cog(src_path, outdir / "data.tif", meta["var"])
-    raw, stats = classes_and_stats(src_path, meta["var"], outdir, outdir / "data.tif")
+    raw, stats = classes_and_stats(src_path, meta["var"], outdir)
+    data = write_data_cog(src_path, outdir / "data.tif", meta["var"], stats["raw"])
     classes = write_classes_cog(raw, outdir / "classes.tif")
     src = gdal.Open(str(src_path))
     gt = src.GetGeoTransform()
@@ -241,7 +277,9 @@ def convert(record: str, f: dict, src_dir: Path) -> dict:
     b = src.GetRasterBand(1)
     state = {
         "key": f["key"],
+        "converter": CONVERTER,
         "record": record,
+        "record_facts": record_facts(up),
         "size": f["size"],
         "md5": f["md5"],
         "source": {"compression": md.get("COMPRESSION"), "block": list(b.GetBlockSize()),
@@ -275,7 +313,7 @@ def current(sp: Path, f: dict, record: str) -> dict | None:
     if not sp.exists():
         return None
     st = json.loads(sp.read_text())
-    if st["md5"] != f["md5"]:
+    if st["md5"] != f["md5"] or st.get("converter") != CONVERTER:
         return None
     out = DATA / layers.parse(f["key"])["dir"]
     for name in ("data", "classes"):
@@ -297,6 +335,8 @@ def main() -> int:
     ap.add_argument("--drop-source", action="store_true",
                     help="delete each source after it is converted")
     ap.add_argument("--limit", type=int, default=0, help="convert at most this many files")
+    ap.add_argument("--available", action="store_true",
+                    help="skip files whose download is not complete yet")
     ap.add_argument("--upstream", type=Path, default=ROOT / "state" / "upstream.json")
     args = ap.parse_args()
     up = json.loads(args.upstream.read_text())
@@ -310,9 +350,13 @@ def main() -> int:
         have = current(sp, f, up["record"])
         if have and not args.only:
             if have["record"] != up["record"]:
-                save(sp, dict(have, record=up["record"]))
+                save(sp, dict(have, record=up["record"], record_facts=record_facts(up)))
                 print(f"{f['key']}: same bytes, now in record {up['record']}")
             continue
+        if args.available and not args.download:
+            got = args.src / f["key"]
+            if not got.exists() or got.stat().st_size != f["size"]:
+                continue
         todo.append((f, sp))
     if args.limit:
         todo = todo[:args.limit]
@@ -320,7 +364,7 @@ def main() -> int:
     for i, (f, sp) in enumerate(todo, 1):
         if args.download:
             zenodo.download(up["record"], f, args.src)
-        save(sp, convert(up["record"], f, args.src))
+        save(sp, convert(up, f, args.src))
         if args.drop_source:
             (args.src / f["key"]).unlink()
         print(f"[{i}/{len(todo)}] done", flush=True)

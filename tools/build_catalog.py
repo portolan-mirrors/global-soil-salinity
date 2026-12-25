@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import docs  # noqa: E402
 import layers  # noqa: E402
+from make_cogs import CONVERTER  # noqa: E402
 
 CATALOG = ROOT / "catalog"
 STATE = ROOT / "state"
@@ -249,8 +250,10 @@ def load(up: dict) -> list[Variable]:
         if f["md5"] == st["md5"] and st["record"] != up["record"]:
             raise SystemExit(f"state/cogs/{p.name}: same bytes as record {up['record']} but "
                              f"names record {st['record']}: run tools/sync.py")
-        if st["stats"].get("class_edges") != layers.edges_raw(layers.parse(st["key"])["var"]):
-            raise SystemExit(f"state/cogs/{p.name} has old class edges: run tools/make_cogs.py")
+        if st.get("converter") != CONVERTER or \
+                st["stats"].get("class_edges") != layers.edges_raw(layers.parse(st["key"])["var"]):
+            raise SystemExit(f"state/cogs/{p.name} is from an older converter or class edges: "
+                             "run tools/make_cogs.py")
         years.append(Year(st, up))
     waiting = pending(up)
     if waiting["new"] or waiting["changed"]:
@@ -402,7 +405,7 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
         "title": y.title,
         "description": (
             f"{y.v['quantity'].capitalize()} for {y.year}, 1 km, from Zenodo record "
-            f"{y.record}. Over the {st['valid']:,} valid "
+            f"{y.record} (version {y.st['record_facts']['version']}). Over the {st['valid']:,} valid "
             f"pixels: mean {st['mean']:g} {y.v['unit']}, median "
             f"{st['percentiles']['p50']:g}, 99th percentile {st['percentiles']['p99']:g}, "
             f"maximum {st['maximum']:g}."),
@@ -416,12 +419,13 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
         "gss:variable": y.var,
         "gss:year": y.year,
         "renders": renders_for(var),
-        "sci:doi": f"10.5281/zenodo.{y.record}",
-        "sci:citation": citation(up),
+        "sci:doi": y.st["record_facts"]["doi"],
+        "sci:citation": citation(dict(up, **y.st["record_facts"])),
         "updated": utc(up["updated"]),
     }
-    item_rec = dict(up, record=y.record, doi=f"10.5281/zenodo.{y.record}") \
-        if y.record != up["record"] else up
+    # The record version this item's bytes came from (during a multi-run
+    # sync, an item not reached yet keeps the older version's facts).
+    item_rec = dict(up, **y.st["record_facts"])
     return {
         "type": "Feature",
         "stac_version": "1.1.0",

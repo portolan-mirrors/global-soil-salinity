@@ -17,7 +17,10 @@ record (tools/zenodo.py ``latest``), compared with ``state/upstream.json``.
   version they came from); the next run continues. The summary says how many
   remain (``remaining``), and the workflow dispatches itself again.
 * A collection overview (and its thumbnail) is re-rendered whenever it is not
-  from the newest year's class COG, so an interrupted run heals on the next.
+  from the newest year's class COG. ``state/sync_pending.json`` marks a run
+  that changed states and has not rebuilt the tree yet; the next run then
+  finishes the overviews, thumbnails and tree even if Zenodo shows nothing
+  new. (In CI a failed run's files are discarded; this is for local runs.)
 * A file the new version dropped: its state is removed, so its item goes.
 * A file name tools/layers.py cannot place stops the run (exit 1) for a
   person to decide.
@@ -43,6 +46,10 @@ import zenodo  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "state"
 UPSTREAM = STATE / "upstream.json"
+# Written before a run changes any state, removed once the tree is rebuilt:
+# while it exists, a rerun finishes the derived work (overviews, thumbnails,
+# the tree) even when Zenodo shows nothing new.
+PENDING = STATE / "sync_pending.json"
 SUMMARY = ROOT / "work" / "sync" / "summary.json"
 DATA = ROOT / "work" / "data"
 SRC = ROOT / "work" / "src"
@@ -50,10 +57,11 @@ LIMIT = 8     # files per CI run: about 3.5 GB of COGs on the runner, under an h
 
 
 def state_md5s() -> dict[str, str]:
+    from make_cogs import CONVERTER
     out = {}
     for p in (STATE / "cogs").glob("*.json"):
         st = json.loads(p.read_text())
-        out[st["key"]] = st["md5"]
+        out[st["key"]] = st["md5"] if st.get("converter") == CONVERTER else None
     return out
 
 
@@ -61,8 +69,10 @@ def newest_first(keys) -> list[str]:
     return sorted(keys, key=lambda k: (-layers.parse(k)["year"], k))
 
 
-def plan(probe: dict, state: dict, have: dict[str, str]) -> dict:
-    """What a run must do. ``have`` maps each file with a state to its md5."""
+def plan(probe: dict, state: dict, have: dict[str, str], pending: bool = False) -> dict:
+    """What a run must do. ``have`` maps each file with a state to its md5 (a
+    state from an older converter counts as absent); ``pending``: an earlier
+    run stopped before it rebuilt the tree."""
     new = {f["key"]: f for f in probe["files"]}
     for k in new:
         layers.parse(k)  # raises SystemExit on a name the catalog cannot place
@@ -74,7 +84,8 @@ def plan(probe: dict, state: dict, have: dict[str, str]) -> dict:
         "metadata_changed": metadata,
         "due": due,
         "dropped": dropped,
-        "changed": bool(metadata or due or dropped),
+        "unfinished": pending,
+        "changed": bool(metadata or due or dropped or pending),
     }
 
 
@@ -101,7 +112,7 @@ def main() -> int:
 
     probe = zenodo.describe(zenodo.latest())
     state = json.loads(UPSTREAM.read_text())
-    summary = plan(probe, state, state_md5s())
+    summary = plan(probe, state, state_md5s(), PENDING.exists())
     take = summary["due"] if args.limit == 0 else summary["due"][:args.limit]
     summary["this_run"] = take
     summary["remaining"] = len(summary["due"]) - len(take)
@@ -119,6 +130,7 @@ def main() -> int:
     import make_cogs
     import make_overview
     import make_thumbnail
+    PENDING.write_text(json.dumps({"record": probe["record"]}) + "\n")
     UPSTREAM.write_text(json.dumps(probe, indent=1) + "\n")
     for key in summary["dropped"]:
         (STATE / "cogs" / f"{Path(key).stem}.json").unlink(missing_ok=True)
@@ -128,19 +140,26 @@ def main() -> int:
         st = json.loads(p.read_text())
         f = files.get(st["key"])
         if f and f["md5"] == st["md5"] and st["record"] != probe["record"]:
-            make_cogs.save(p, dict(st, record=probe["record"]))
+            make_cogs.save(p, dict(st, record=probe["record"],
+                                   record_facts=make_cogs.record_facts(probe)))
     for i, key in enumerate(take, 1):
         zenodo.download(probe["record"], files[key], SRC)
         make_cogs.save(STATE / "cogs" / f"{Path(key).stem}.json",
-                       make_cogs.convert(probe["record"], files[key], SRC))
+                       make_cogs.convert(probe, files[key], SRC))
         (SRC / key).unlink()
         print(f"[{i}/{len(take)}] {key} converted", flush=True)
-    for coll in make_overview.stale():
+    redo = make_overview.stale()
+    for coll in redo:
         make_overview.render(make_overview.newest_items()[coll])
-        make_thumbnail.render(DATA / coll / "overview.tif",
-                              ROOT / "catalog" / coll / "thumbnail.png")
+    # A thumbnail follows its overview; after an interrupted run, redo them all.
+    for coll in (sorted(make_overview.newest_items()) if summary["unfinished"] else redo):
+        overview = DATA / coll / "overview.tif"
+        if not overview.exists():
+            make_overview.render(make_overview.newest_items()[coll])
+        make_thumbnail.render(overview, ROOT / "catalog" / coll / "thumbnail.png")
     # Link what this run made; publish.py checks the rest is in the bucket.
     build_catalog.build(DATA, partial=True)
+    PENDING.unlink()
     write_summary(summary)
     return 0
 

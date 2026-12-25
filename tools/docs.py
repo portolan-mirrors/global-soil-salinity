@@ -189,7 +189,7 @@ RECIPES = {"duckdb": duckdb_recipe, "rasterio": rasterio_recipe, "series": serie
 def recipe_outputs(var) -> dict:
     """What each recipe printed when tools/doc_outputs.py ran it against the
     publication (state/doc_outputs.json), keyed by recipe name. An output is
-    quoted only while the recipe's code and the newest year's data COG are
+    quoted only while the recipe's code and its inputs (recipe_inputs) are
     the ones it was recorded with; otherwise none is quoted."""
     import json
     from pathlib import Path
@@ -197,10 +197,18 @@ def recipe_outputs(var) -> dict:
     if not p.exists():
         return {}
     recorded = json.loads(p.read_text()).get(var.id, {})
-    data = var.newest.st["data"]["sha256"]
     return {name: rec["output"] for name, rec in recorded.items()
             if name in RECIPES and rec.get("code") == RECIPES[name](var)
-            and rec.get("data_sha256") == data}
+            and rec.get("inputs") == recipe_inputs(var, name)}
+
+
+def recipe_inputs(var, name: str) -> list:
+    """What a recipe's output depends on: the item index rows the DuckDB
+    query lists, or the data COGs (year, sha256) the Python recipes read."""
+    if name == "duckdb":
+        return [[y.id, y.dir] for y in var.years[:3]]
+    years = [var.newest] if name == "rasterio" else var.years[-3:]
+    return [[y.year, y.st["data"]["sha256"]] for y in years]
 
 
 def outputs_block(text: str | None) -> str:
