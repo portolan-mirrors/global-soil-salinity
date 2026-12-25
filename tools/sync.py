@@ -137,13 +137,6 @@ def main() -> int:
     probe = zenodo.describe(zenodo.latest())
     state = json.loads(UPSTREAM.read_text())
     summary = plan(probe, state, state_md5s(), PENDING.exists(), stale_facts(probe))
-    redo_edges = edges_changed()
-    if redo_edges and args.limit != 0 and len(summary["due"]) > args.limit:
-        # Items take their class tables from tools/layers.py: a tree with
-        # files classified both ways cannot be built, so this cannot be done
-        # in bounded runs. Stop before any download.
-        raise SystemExit(f"{len(redo_edges)} file(s) were classified with other class edges; "
-                         "re-make them all at once from the VM: tools/sync.py --limit 0")
     take = summary["due"] if args.limit == 0 else summary["due"][:args.limit]
     summary["this_run"] = take
     summary["remaining"] = len(summary["due"]) - len(take)
@@ -154,8 +147,18 @@ def main() -> int:
     write_summary(summary)
     set_output(changed=str(summary["changed"]).lower(), due=str(len(take)),
                remaining=str(summary["remaining"]))
+    redo_edges = edges_changed()
+    bounded = redo_edges and args.limit != 0 and len(summary["due"]) > args.limit
+    if bounded:
+        print(f"note: {len(redo_edges)} file(s) were classified with other class edges; a "
+              "real run needs --limit 0 (all at once)")
     if args.dry_run or not summary["changed"]:
         return 0
+    if bounded:
+        # Items take their class tables from tools/layers.py: a tree with
+        # files classified both ways cannot be built, so this cannot be done
+        # in bounded runs. Stop before any download or state change.
+        raise SystemExit("re-make every file at once from the VM: tools/sync.py --limit 0")
 
     import build_catalog
     import make_cogs
