@@ -36,3 +36,7 @@ __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+
+# Build scratch (a symlink to /scratch on the build VM) and grader reports
+work/
+grades/

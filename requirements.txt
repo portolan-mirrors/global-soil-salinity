@@ -1,0 +1,16 @@
+# Build and sync tooling, installed into a virtualenv made with
+# --system-site-packages over the system Python, because GDAL's Python
+# bindings come from the system: apt install gdal-bin python3-gdal (Ubuntu
+# 24.04: GDAL 3.8, built against the system numpy 1.26).
+boto3>=1.40
+# The system GDAL bindings are built against numpy 1.26; a resolver left alone
+# pulls numpy 2 for rasterio, which breaks osgeo.gdal_array.
+numpy>=1.26,<2
+duckdb>=1.4
+pillow>=10
+pyarrow>=17,<20  # 20+ needs numpy 2; the system GDAL needs numpy 1.26
+pyyaml>=6
+# The documented recipes read with rasterio (its wheel bundles GDAL); 1.4 still
+# accepts the system numpy 1.26.
+rasterio>=1.4,<1.5
+rustac==0.9.19  # pinned: it writes items.parquet, whose checksum collection.json records

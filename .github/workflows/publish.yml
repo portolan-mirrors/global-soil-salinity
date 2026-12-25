@@ -1,0 +1,93 @@
+name: publish
+
+# Publish main, so a merged metadata fix reaches readers without waiting for
+# a new Zenodo version. Only metadata is rebuilt here: the COGs and overviews
+# are already in the bucket, and publish.py refuses when
+# a declared file is neither on the runner nor in the bucket at its size.
+#
+# A run whose commit is no longer the tip of main stops before uploading: the
+# newer commit's own run publishes it. A run also stops when the bucket
+# describes a newer Zenodo version than main (a sync published and its commit
+# job failed): rerun that commit job first.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with sync.yml. queue: max keeps every pending run of either.
+concurrency:
+  group: catalog-write
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "26"
+          package-manager-cache: false
+
+      # GDAL's Python bindings come from Ubuntu 24.04 (GDAL 3.8): a virtualenv
+      # over the system Python sees them (requirements.txt explains why).
+      - name: Install tooling (system Python and GDAL)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy python3-venv
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+          # rashid needs pyarrow 21+ (numpy 2), which the system GDAL cannot use:
+          # give it its own environment.
+          pipx install 'rashid>=0.5.2,<0.6.0'
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Install the STAC validator
+        run: npm install --global stac-node-validator@2.0.0
+
+      - name: Build the tree from state/, and stop on drift
+        run: |
+          python tools/build_catalog.py
+          drift=$(git status --porcelain -- catalog/ state/)
+          if [ -n "$drift" ]; then echo "$drift"; exit 1; fi
+
+      - name: Gate the tree
+        env:
+          CI_LIGHT: "1"
+        run: python tests/run_all.py
+
+      - name: Stop if the bucket is ahead of main
+        run: python tools/compare_published.py --ahead
+
+      - name: Assume the Source Cooperative write role
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # GitHub's == in an if: expression ignores case, so the branch is gated
+      # in the shell. Checked last, right before the upload.
+      - name: Publish, if this commit is still the tip of main
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "not main: $GITHUB_REF"; exit 0; fi
+          tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if ! [[ "$tip" =~ ^[0-9a-f]{40}$ ]]; then echo "could not read the tip of main (got '$tip')"; exit 1; fi
+          if [ "$tip" != "$SHA" ]; then echo "main is at $tip, not $SHA; its own run publishes it"; exit 0; fi
+          python tools/publish.py --confirm
+
+      - name: Run the documented queries against the publication
+        run: python tests/test_doc_queries.py

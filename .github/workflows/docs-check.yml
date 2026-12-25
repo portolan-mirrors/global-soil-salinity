@@ -1,0 +1,63 @@
+name: docs-check
+
+# Weekly, the day after the sync: run every documented query and program
+# against the published catalog, and check that the published metadata
+# equals main. One open issue per failure streak, closed by the next pass.
+
+on:
+  schedule:
+    - cron: "41 15 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # GDAL's Python bindings come from Ubuntu 24.04 (GDAL 3.8): a virtualenv
+      # over the system Python sees them (requirements.txt explains why).
+      - name: Install tooling (system Python and GDAL)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdal-bin python3-gdal python3-numpy python3-venv
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Compare the publication with main
+        run: python tools/compare_published.py
+
+      - name: Run the documented queries
+        run: python tests/test_doc_queries.py
+
+  report:
+    needs: check
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the docs-check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.check.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Documented queries or published metadata check failed"
+          number=$(gh issue list --state open --search "in:title \"$title\"" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ "$RESULT" = "success" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Passing again: $RUN_URL"; fi
+          elif [ -n "$number" ]; then
+            gh issue comment "$number" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The weekly docs check failed: $RUN_URL. Find whether the docs or the data changed, and fix the docs or the data. Do not skip a check."
+          fi

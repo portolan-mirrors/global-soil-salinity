@@ -43,7 +43,7 @@ target = ROOT / config["publish_dir"]
 MIN_VERSION = (0, 5, 2)
 MAX_VERSION = (0, 6, 0)
 SPEC = "rashid>=0.5.2,<0.6.0"
-INSTALL = f"python -m pip install '{SPEC}'"
+INSTALL = f"pipx install --force '{SPEC}'"  # its own environment: it needs pyarrow 21+
 
 
 def fail(message: str) -> None:

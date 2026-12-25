@@ -28,47 +28,105 @@ Files between `ops-sync` markers are synced from [portolan-ops](https://github.c
 One canonical home per fact. If a value like a color, URL, or policy line exists in portolan-ops, link to it rather than copying it.
 <!-- ops-sync:end -->
 
-## This Repository
+# Global soil salinity and sodicity 1980-2024: git-backed Portolan mirror
 
-A template for a git-backed Portolan catalog. Repositories created from it
-inherit everything here, so a mistake in this file propagates.
+The tools and the tracked metadata of a Portolan catalog of Tiantian Wang's
+yearly 1 km global maps of soil salinity (ECe, dS/m) and sodicity (ESP, %),
+1980-2024, from [Zenodo record 16430116](https://zenodo.org/records/16430116)
+(version 2.0, CC BY 4.0). Published to Source Cooperative at
+`s3://portolan-mirrors/global-soil-salinity` and served at
+<https://data.source.coop/portolan-mirrors/global-soil-salinity/catalog.json>.
+Tracking issue: [portolan-data#68](https://github.com/portolan-sdi/portolan-data/issues/68).
+Contact: nissim@radiant.earth.
 
-### The publish boundary
+Zenodo's 90 GeoTIFFs (38.4 GB) are striped (one-row LZW strips, no
+overviews), not COGs, so the bucket hosts lossless COG copies (same uint32
+values, scale 0.001, nodata 4294967295) and a uint8 class COG per year that
+the data browser draws. The items link Zenodo's originals as `source` assets.
 
-`catalog/` is the published catalog. Everything in it is published, and
-nothing outside it ever is. Do not move a file into `catalog/` to make it
-publish, and do not add a path outside `publish_dir` to `tools/publish.py`.
-The boundary is the only thing standing between a scratch file and a public
-bucket, and it holds because it is structural rather than a list of
-exclusions.
+### Be gentle with Zenodo
 
-### Data never enters git
+Every request to Zenodo goes through `tools/zenodo.py`: one at a time, at
+least 1.1 s apart, honouring `Retry-After`; a 403 stops the run. Never add a
+thread pool or a second reader, and never route around a 429 or a block (for
+example, when Zenodo blocks this VM, by pushing so that CI downloads from
+GitHub's machines instead). Other mirrors read
+Zenodo from the same VM.
 
-Never commit a GeoParquet, COG, PMTiles, Zarr, or COPC file. If a gate needs
-bytes to check, generate them in CI. Git keeps every version of a binary
-forever and deleting it later reclaims nothing.
+### Edit the generator, not its output
 
-### The conformance allow-list
+`tools/build_catalog.py` writes every STAC object, the styles and the
+`items.parquet` files under `catalog/` from `state/`; `tools/docs.py` writes
+every README.md and AGENTS.md; `tools/layers.py` holds the file-name rules,
+the scale, the nodata and the class tables. `tools/make_thumbnail.py`
+renders the thumbnails and `tools/icon.py` the icon. Nothing under `catalog/`
+is hand-written: edit the generator, run it, and commit its output.
+`tests/test_generated.py` fails when a rebuild would change a tracked file.
 
-`ACCEPTED` in `tests/test_conformance.py` ships empty. Never add an entry
-without a matching row in `docs/conformance.md` giving the rule, where it
-fires, why it is accepted, and the issue tracking its removal.
+### State
 
-### Published agent guides
+* `state/upstream.json`: the newest version of the record, with each file's
+  size and md5 (`tools/zenodo.py`).
+* `state/cogs/<VAR>_<YEAR>.json`: per file, the grid, the digests of its two
+  COGs, and exact statistics and class counts over every valid pixel
+  (`tools/make_cogs.py`).
+* `state/overviews/<collection>.json`: the collection overview's digests
+  (`tools/make_overview.py`).
+* `state/doc_outputs.json`: what the documented recipes printed against the
+  publication (`tools/doc_outputs.py`).
 
-Every claim in a `catalog/**/AGENTS.md` is either quoted from a source or
-measured from the data. An invented join key or column name produces a
-confident wrong answer that nothing downstream catches.
+Never hand-edit them. A clone with no data rebuilds every metadata file from
+them.
 
-### The links back to this repository
+### Rebuild from nothing
 
-`catalog/catalog.json` ships a `vcs` link and an `issues` link. Both hrefs are
-setup placeholders, so `tests/test_setup.py` catches a half-edited repository.
-The Portolan spec recommends these two links for a git-backed catalog. See
-[git-backed catalogs](https://github.com/portolan-sdi/portolan-spec/blob/main/specs/best-practices/git-backed-catalogs.md),
-which merged in August 2026.
+About 38 GB downloaded (2 to 4 MB/s from Zenodo: 3 to 6 hours) and 40 GB
+written. On the build VM `work/` is a symlink into `/scratch`.
 
-Keep both hrefs absolute. The repository sits outside the published catalog,
-so a relative href resolves against the public base URL. Each placeholder
-holds a `://`, because `tests/test_links.py` treats an href without one as a
-path and looks for it on disk.
+```bash
+uv venv --system-site-packages --python /usr/bin/python3 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python tools/zenodo.py > state/upstream.json
+.venv/bin/python tools/make_cogs.py --download   # one file at a time
+.venv/bin/python tools/make_overview.py
+.venv/bin/python tools/make_thumbnail.py
+.venv/bin/python tools/icon.py
+.venv/bin/python tools/build_catalog.py --data work/data
+```
+
+### Publishing
+
+CI publishes: `.github/workflows/sync.yml` (weekly) and
+`.github/workflows/publish.yml` (every push to main, while that commit is the
+tip), both with the org's OIDC role. By hand from the VM, through the
+`source-coop-proxy` AWS profile (`credential_process = source-coop creds`; do
+not export credentials into the shell):
+
+```bash
+.venv/bin/python tools/build_catalog.py --data work/data
+env -u AWS_PROFILE .venv/bin/python tools/publish.py --via-proxy --confirm
+```
+
+`publish.py` runs `tools/preflight.py` first, uploads only changed files (the
+COGs and overviews, leaf metadata, indexes, then the root catalog) and never
+deletes. After a publish that changed the data, run `tools/doc_outputs.py`,
+rebuild, and publish again so the quoted recipe outputs match. This
+repository does not use `portolan push`.
+
+### Sync
+
+`tools/sync.py --dry-run` prints what changed on Zenodo. When the sync issue
+opens, read the failed run's log: a Zenodo 429 or 5xx after the retries is
+retried by the next run; a 403 is a block, so wait for the next run and do
+not rerun it from elsewhere; an unknown file name stops the run on purpose
+and needs a person to extend `tools/layers.py`. A new version that changes
+all 90 files may outrun the job's 355 minutes: then rebuild from the VM with
+`tools/sync.py --via-proxy`, which does the same work.
+
+### Validation
+
+`CI_LIGHT=1 python3 tests/run_all.py` after a build (without CI_LIGHT the
+link check needs every COG locally, after `build_catalog.py --data
+work/data`). `tests/test_doc_queries.py` runs the documented queries against
+the publication (`DOCS_BASE=catalog` for the local item indexes). rashid's
+data scope reads every COG: use `--no-data` for a quick check.

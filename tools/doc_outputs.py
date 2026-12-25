@@ -1,0 +1,49 @@
+"""Run each collection's documented recipes against the publication and keep
+what they print in ``state/doc_outputs.json``; tools/docs.py quotes it under
+each recipe, and tests/test_doc_queries.py checks the quotes still hold.
+
+Run after a publish that changed the data, then rebuild the tree:
+
+    python tools/doc_outputs.py && python tools/build_catalog.py
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import duckdb
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import build_catalog  # noqa: E402
+import docs  # noqa: E402
+
+
+def sql(code: str) -> str:
+    con = duckdb.connect()
+    con.sql("INSTALL httpfs; LOAD httpfs;")
+    return "\n".join(repr(r) for r in con.sql(code.rstrip().rstrip(";")).fetchall())
+
+
+def py(code: str) -> str:
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                          check=True, timeout=900)
+    return proc.stdout.strip()
+
+
+def main() -> int:
+    up = json.loads((ROOT / "state" / "upstream.json").read_text())
+    out = {}
+    for var in build_catalog.load(up):
+        out[var.id] = {"duckdb": sql(docs.duckdb_recipe(var)),
+                       "rasterio": py(docs.rasterio_recipe(var)),
+                       "series": py(docs.series_recipe(var))}
+        print(var.id, json.dumps(out[var.id], indent=1))
+    (ROOT / "state" / "doc_outputs.json").write_text(json.dumps(out, indent=1) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
