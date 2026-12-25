@@ -57,7 +57,7 @@ LIMIT = 8     # files per CI run: about 3.5 GB of COGs on the runner, under an h
 
 
 def state_md5s() -> dict[str, str]:
-    """Each state's md5; None for a state an older converter (or older class
+    """Each state's md5; None for a state an older converter (or other class
     edges) made, so that the file is due again."""
     from make_cogs import CONVERTER
     out = {}
@@ -73,10 +73,29 @@ def newest_first(keys) -> list[str]:
     return sorted(keys, key=lambda k: (-layers.parse(k)["year"], k))
 
 
-def plan(probe: dict, state: dict, have: dict[str, str], pending: bool = False) -> dict:
+def edges_changed() -> list[str]:
+    """States classified with class edges other than tools/layers.py's."""
+    out = []
+    for p in (STATE / "cogs").glob("*.json"):
+        st = json.loads(p.read_text())
+        if st["stats"].get("class_edges") != layers.edges_raw(layers.parse(st["key"])["var"]):
+            out.append(st["key"])
+    return sorted(out)
+
+
+def stale_facts(probe: dict) -> list[str]:
+    """States whose bytes are the probe's file but whose record facts are not."""
+    from make_cogs import retarget
+    return sorted(json.loads(p.read_text())["key"] for p in (STATE / "cogs").glob("*.json")
+                  if retarget(json.loads(p.read_text()), probe))
+
+
+def plan(probe: dict, state: dict, have: dict[str, str], pending: bool = False,
+         facts: list[str] | None = None) -> dict:
     """What a run must do. ``have`` maps each file with a state to its md5 (a
     state from an older converter counts as absent); ``pending``: an earlier
-    run stopped before it rebuilt the tree."""
+    run stopped before it rebuilt the tree; ``facts``: states whose record
+    facts are out of date (fixed without a download)."""
     new = {f["key"]: f for f in probe["files"]}
     for k in new:
         layers.parse(k)  # raises SystemExit on a name the catalog cannot place
@@ -89,7 +108,8 @@ def plan(probe: dict, state: dict, have: dict[str, str], pending: bool = False) 
         "due": due,
         "dropped": dropped,
         "unfinished": pending,
-        "changed": bool(metadata or due or dropped or pending),
+        "stale_facts": facts or [],
+        "changed": bool(metadata or due or dropped or pending or facts),
     }
 
 
@@ -116,7 +136,14 @@ def main() -> int:
 
     probe = zenodo.describe(zenodo.latest())
     state = json.loads(UPSTREAM.read_text())
-    summary = plan(probe, state, state_md5s(), PENDING.exists())
+    summary = plan(probe, state, state_md5s(), PENDING.exists(), stale_facts(probe))
+    redo_edges = edges_changed()
+    if redo_edges and args.limit != 0 and len(summary["due"]) > args.limit:
+        # Items take their class tables from tools/layers.py: a tree with
+        # files classified both ways cannot be built, so this cannot be done
+        # in bounded runs. Stop before any download.
+        raise SystemExit(f"{len(redo_edges)} file(s) were classified with other class edges; "
+                         "re-make them all at once from the VM: tools/sync.py --limit 0")
     take = summary["due"] if args.limit == 0 else summary["due"][:args.limit]
     summary["this_run"] = take
     summary["remaining"] = len(summary["due"]) - len(take)

@@ -85,6 +85,10 @@ moved = make_cogs.retarget(st, dict(rec("300", [(A, "a")]), creators=[{"name": "
 check("same bytes in a new version take its creators",
       moved["record_facts"]["creators"], [{"name": "Two"}])
 
+p = sync.plan(copy.deepcopy(state), state, have, facts=[A])
+check("out-of-date record facts are a change with nothing due", (p["changed"], p["due"]),
+      (True, []))
+
 try:
     sync.plan(rec("300", [("SAR_2024.tif", "x")]), state, have)
     failures.append("an unknown file name did not stop the plan")

@@ -241,9 +241,7 @@ def pending(up: dict) -> dict[str, list[str]]:
             # made by an older tools/make_cogs.py: its item still describes the
             # COGs in the bucket, until a sync re-makes them
             "outdated": sorted(k for k, st in states.items()
-                               if st.get("converter") != CONVERTER
-                               or st["stats"].get("class_edges")
-                               != layers.edges_raw(layers.parse(k)["var"]))}
+                               if st.get("converter") != CONVERTER)}
 
 
 def load(up: dict) -> list[Variable]:
@@ -258,10 +256,17 @@ def load(up: dict) -> list[Variable]:
         if f["md5"] == st["md5"] and st.get("record_facts") is not None \
                 and st["record_facts"] != make_cogs.record_facts(up):
             raise SystemExit(f"state/cogs/{p.name}: same bytes as record {up['record']} but "
-                             "older record facts: run tools/sync.py")
+                             "older record facts: run tools/sync.py or tools/make_cogs.py")
         if "record_facts" not in st or "class_edges" not in st["stats"]:
             raise SystemExit(f"state/cogs/{p.name} lacks fields this generator needs: run "
                              "tools/make_cogs.py")
+        # The class metadata comes from tools/layers.py: it must be the table
+        # this state's classes.tif was made with. (A converter bump alone is
+        # fine: the item still describes the COGs in the bucket.)
+        if st["stats"]["class_edges"] != layers.edges_raw(layers.parse(st["key"])["var"]):
+            raise SystemExit(f"state/cogs/{p.name} was classified with other class edges: "
+                             "re-make every file (tools/sync.py --limit 0, or "
+                             "tools/make_cogs.py)")
         years.append(Year(st, up))
     waiting = pending(up)
     if any(waiting.values()):
