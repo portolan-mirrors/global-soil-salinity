@@ -119,9 +119,12 @@ repository does not use `portolan push`.
 opens, read the failed run's log: a Zenodo 429 or 5xx after the retries is
 retried by the next run; a 403 is a block, so wait for the next run and do
 not rerun it from elsewhere; an unknown file name stops the run on purpose
-and needs a person to extend `tools/layers.py`. A new version that changes
-all 90 files may outrun the job's 355 minutes: then rebuild from the VM with
-`tools/sync.py --via-proxy`, which does the same work.
+and needs a person to extend `tools/layers.py`. A run converts at most eight
+files (`tools/sync.py --limit`) and the workflow dispatches the next run
+while files remain due, so a new version that changes all 90 files takes
+about twelve runs. From the VM, `tools/sync.py --limit 0` converts every due
+file in one go; publish with `tools/publish.py --via-proxy --confirm`
+afterwards.
 
 ### Validation
 

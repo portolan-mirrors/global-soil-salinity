@@ -4,8 +4,9 @@ tools/publish.py calls ``problems()`` before any upload, dry run included:
 
 * the root is this catalog, not the template placeholder, and no
   ``TODO(setup)`` survives in the root documents;
-* every upstream file in ``state/upstream.json`` has a state, every state an
-  item, and every item a state;
+* every state is of a file in ``state/upstream.json`` (a file with no state
+  yet is one a multi-run sync has not reached), every state has an item, and
+  every item a state;
 * each collection's ``items.parquet`` exists and holds exactly its item ids;
 * every local file an asset declares has the declared size and, up to
   HASH_LIMIT, the declared sha256 (the data COGs, about 0.4 GB each, are
@@ -85,8 +86,11 @@ def problems(base: Path) -> list[str]:
     up = json.loads((STATE / "upstream.json").read_text())
     keys = {f["key"] for f in up["files"]}
     have = {json.loads(p.read_text())["key"] for p in (STATE / "cogs").glob("*.json")}
-    for k in sorted(keys - have):
-        out.append(f"{k} is in state/upstream.json but has no state; run tools/make_cogs.py")
+    # A file with no state yet is one a multi-run sync has not reached: no
+    # item describes it, which is consistent. A state for a file Zenodo no
+    # longer lists is not.
+    for k in sorted(have - keys):
+        out.append(f"state/cogs/{Path(k).stem}.json: {k} is not in state/upstream.json")
     states = {layers.parse(k)["item"] for k in have}
     items = {p.stem: p for p in item_files(base)}
     for missing in sorted(states - set(items)):

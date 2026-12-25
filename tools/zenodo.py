@@ -143,6 +143,8 @@ def download(record: str, f: dict, dest: Path) -> Path:
                 with open(part, mode) as fh:
                     while chunk := resp.read(1 << 20):
                         fh.write(chunk)
+        except urllib.error.URLError:
+            raise              # request() already retried what it should; stop
         except OSError as exc:   # a broken body: resume from what arrived
             print(f"{f['key']}: {type(exc).__name__}: {exc}; resuming", file=sys.stderr)
             time.sleep(10 * 2 ** attempt)

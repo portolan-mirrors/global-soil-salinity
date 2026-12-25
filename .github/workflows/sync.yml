@@ -9,12 +9,14 @@ name: sync
 # compared with state/upstream.json (see tools/sync.py). A week with no change
 # reads and publishes nothing.
 #
-# Each new or changed GeoTIFF is downloaded whole (through tools/zenodo.py's
-# one-request-a-second throttle, one file at a time), converted to its two
-# COGs, uploaded at once and deleted, so the runner holds one year at a time.
-# The tree is then rebuilt, gated and published: the root catalog last. A
-# second job, with no cloud credentials, commits state/ and the tracked
-# metadata.
+# Up to tools/sync.py's LIMIT (8) new or changed GeoTIFFs a run, newest years
+# first, are downloaded whole (through tools/zenodo.py's one-request-a-second
+# throttle, one file at a time) and converted to their two COGs. The tree is
+# rebuilt, gated, checked against main and published: COGs first, the root
+# catalog last. A second job, with no cloud credentials, commits state/ and
+# the tracked metadata, and a third dispatches the next run while files
+# remain due. Files not reached yet keep their old items, which describe the
+# bytes the bucket still holds.
 
 on:
   schedule:
@@ -22,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Detect and fetch, but publish and commit nothing"
+        description: "Only detect and print what is due; download, publish and commit nothing"
         type: boolean
         default: false
 
@@ -47,6 +49,7 @@ jobs:
     outputs:
       changed: ${{ steps.detect.outputs.changed }}
       due: ${{ steps.detect.outputs.due }}
+      remaining: ${{ steps.detect.outputs.remaining }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -70,17 +73,10 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           npm install --global stac-node-validator@2.0.0
 
-      - name: Assume the Source Cooperative write role
-        if: ${{ !inputs.dry_run }}
-        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
-        with:
-          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
-          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
-          aws-region: us-west-2
-
-      # A dry run only prints the plan. A real run uploads each converted COG
-      # with the role assumed above (it is on main only: see the check below).
-      - name: Detect changes, and download, convert and upload what is due
+      # A dry run only prints the plan. A real run downloads and converts up to
+      # tools/sync.py's LIMIT due files, newest years first, and rebuilds the
+      # tree; nothing reaches the bucket before the checks below.
+      - name: Detect changes, and download and convert what is due
         id: detect
         env:
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
@@ -92,7 +88,7 @@ jobs:
           python tools/sync.py ${DRY_RUN:+--dry-run}
 
       - name: Gate the rebuilt tree
-        if: steps.detect.outputs.changed == 'true'
+        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
         env:
           CI_LIGHT: "1"
         run: python tests/run_all.py
@@ -133,9 +129,19 @@ jobs:
             exit 1
           fi
 
-      # publish.py uploads the newest year's COGs and the overviews before any
-      # JSON, and refuses when a
-      # declared file is neither on the runner nor already in the bucket.
+      # Assumed here, after the conversions, so the one-hour session covers the
+      # upload.
+      - name: Assume the Source Cooperative write role
+        if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: arn:aws:iam::939788573396:role/source-coop-portolan-mirrors
+          role-session-name: ${{ github.event.repository.name }}-${{ github.run_id }}
+          aws-region: us-west-2
+
+      # publish.py uploads this run's COGs and overviews before any JSON, and
+      # refuses when a declared file is neither on the runner nor already in
+      # the bucket.
       - name: Publish
         if: steps.detect.outputs.changed == 'true' && !inputs.dry_run
         run: python tools/publish.py --confirm
@@ -272,3 +278,21 @@ jobs:
           if [ "$PUBLISHED" = "true" ]; then
             upsert "Sync published a new Zenodo version" "The sync followed a new version of the Zenodo record and published it: $RUN_URL. Read the new version's description for changes the docs should mention (new years, a changed scale or nodata, a licence change), and rerun tools/doc_outputs.py."
           fi
+
+  # A new version with more due files than one run converts: once this run's
+  # files are committed, start the next run from main.
+  continue:
+    needs: [sync, commit]
+    if: needs.commit.result == 'success' && needs.sync.outputs.remaining != '0' && needs.sync.outputs.remaining != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch the next sync run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REMAINING: ${{ needs.sync.outputs.remaining }}
+        run: |
+          echo "$REMAINING file(s) still due; dispatching the next run"
+          gh workflow run sync.yml --ref main

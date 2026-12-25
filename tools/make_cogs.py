@@ -15,14 +15,16 @@ tools/zenodo.py, md5 checked):
 
 Statistics (exact, over every valid pixel at full resolution) and the class
 histogram go to ``state/cogs/<VAR>_<YEAR>.json`` with the digests of both COGs.
-The COGs are written to ``work/data/<collection>/<decade>/<item>/`` (the bucket layout;
-tools/upload_data.py uploads them).
+The COGs are written to ``work/data/<collection>/<decade>/<item>/`` (the bucket
+layout; tools/build_catalog.py links them into the tree and tools/publish.py
+uploads them).
 
     python tools/make_cogs.py                    # every file without a current state
+                                                 # and both COGs in work/data
     python tools/make_cogs.py --only ECe_1980.tif
     python tools/make_cogs.py --src DIR          # where the downloads are (default work/src)
     python tools/make_cogs.py --download         # fetch missing sources first, one at a time
-    python tools/make_cogs.py --drop-source      # delete each source once converted (CI)
+    python tools/make_cogs.py --drop-source      # delete each source once converted
 """
 from __future__ import annotations
 
@@ -268,12 +270,18 @@ def save(path: Path, state: dict) -> None:
 
 
 def current(sp: Path, f: dict, record: str) -> dict | None:
-    """The saved state when it describes these bytes and both COGs are here."""
+    """The saved state when it describes these bytes and both COGs are here
+    at their recorded sizes (a fresh clone has the states and no COGs)."""
     if not sp.exists():
         return None
     st = json.loads(sp.read_text())
     if st["md5"] != f["md5"]:
         return None
+    out = DATA / layers.parse(f["key"])["dir"]
+    for name in ("data", "classes"):
+        p = out / f"{name}.tif"
+        if not p.exists() or p.stat().st_size != st[name]["size"]:
+            return None
     var = layers.parse(f["key"])["var"]
     if st["stats"].get("class_edges") != layers.edges_raw(var):
         return None                  # the class edges changed: re-classify
@@ -287,7 +295,7 @@ def main() -> int:
     ap.add_argument("--download", action="store_true",
                     help="download each missing source from Zenodo first, one at a time")
     ap.add_argument("--drop-source", action="store_true",
-                    help="delete each source after it is converted (CI disk)")
+                    help="delete each source after it is converted")
     ap.add_argument("--limit", type=int, default=0, help="convert at most this many files")
     ap.add_argument("--upstream", type=Path, default=ROOT / "state" / "upstream.json")
     args = ap.parse_args()

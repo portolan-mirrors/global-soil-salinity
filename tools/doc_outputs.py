@@ -2,7 +2,9 @@
 what they print in ``state/doc_outputs.json``; tools/docs.py quotes it under
 each recipe, and tests/test_doc_queries.py checks the quotes still hold.
 
-Run after a publish that changed the data, then rebuild the tree:
+An output is quoted only while its recipe and the newest year's data COG are
+unchanged (tools/docs.py), so a sync that adds a year drops the quotes until
+this runs again. Run after a publish that changed the data, then rebuild:
 
     python tools/doc_outputs.py && python tools/build_catalog.py
 """
@@ -37,9 +39,12 @@ def main() -> int:
     up = json.loads((ROOT / "state" / "upstream.json").read_text())
     out = {}
     for var in build_catalog.load(up):
-        out[var.id] = {"duckdb": sql(docs.duckdb_recipe(var)),
-                       "rasterio": py(docs.rasterio_recipe(var)),
-                       "series": py(docs.series_recipe(var))}
+        data = var.newest.st["data"]["sha256"]
+        out[var.id] = {}
+        for name, recipe in docs.RECIPES.items():
+            code = recipe(var)
+            out[var.id][name] = {"code": code, "data_sha256": data,
+                                 "output": sql(code) if name == "duckdb" else py(code)}
         print(var.id, json.dumps(out[var.id], indent=1))
     (ROOT / "state" / "doc_outputs.json").write_text(json.dumps(out, indent=1) + "\n")
     return 0

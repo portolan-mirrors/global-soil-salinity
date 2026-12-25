@@ -38,9 +38,19 @@ def classes_cite(var: str) -> str:
             "ESP": "limits from FAO Soils Bulletin 39, chapter 4"}[var]
 
 
-def collection_title(var: str) -> str:
-    v = layers.VARIABLES[var]
-    return f"{short(var)}, yearly 1 km maps, 1980-2024 ({v['unit']})"
+def years(vars_) -> str:
+    return (f"{min(v.oldest.year for v in vars_)}-"
+            f"{max(v.newest.year for v in vars_)}")
+
+
+def root_title(vars_) -> str:
+    return f"Global soil salinity and sodicity, {years(vars_)}"
+
+
+def collection_title(var) -> str:
+    """``var`` is a build_catalog.Variable."""
+    return (f"{short(var.var)}, yearly 1 km maps, {var.oldest.year}-{var.newest.year} "
+            f"({var.v['unit']})")
 
 
 def decade_title(var: str, decade: str) -> str:
@@ -52,7 +62,7 @@ def ramp_max(var) -> float:
 
 
 def attribution() -> str:
-    return "Wang, T. (2025), global soil salinity and sodicity maps 1980-2024, CC BY 4.0"
+    return "Wang, T. (2025), global soil salinity and sodicity maps (Zenodo), CC BY 4.0"
 
 
 def browser(rel_json: str) -> str:
@@ -104,7 +114,8 @@ def root_description(vars_, up: dict) -> str:
     return (
         "A Portolan mirror of Tiantian Wang's global maps of soil salinity (ECe, the "
         "electrical conductivity of the saturated soil extract, dS/m) and soil sodicity "
-        "(ESP, the exchangeable sodium percentage) for every year from 1980 to 2024 at "
+        "(ESP, the exchangeable sodium percentage) for every year from "
+        f"{years(vars_).replace('-', ' to ')} at "
         f"1 km ({record_link(up)}, version {up['version']}, CC BY 4.0). "
         f"{len(vars_)} collections, one item per year; the GeoTIFFs are hosted here as "
         "lossless COGs, with class COGs for the map. Read the [agent guide](AGENTS.md) "
@@ -172,15 +183,24 @@ def series_recipe(var) -> str:
         "        print(year, None if raw == src.nodata else round(raw * src.scales[0], 3))")
 
 
+RECIPES = {"duckdb": duckdb_recipe, "rasterio": rasterio_recipe, "series": series_recipe}
+
+
 def recipe_outputs(var) -> dict:
-    """What the recipes printed when they were run (tests/test_doc_queries.py
-    checks them again); filled in docs_outputs.json by that test's --record."""
+    """What each recipe printed when tools/doc_outputs.py ran it against the
+    publication (state/doc_outputs.json), keyed by recipe name. An output is
+    quoted only while the recipe's code and the newest year's data COG are
+    the ones it was recorded with; otherwise none is quoted."""
     import json
     from pathlib import Path
     p = Path(__file__).resolve().parent.parent / "state" / "doc_outputs.json"
     if not p.exists():
         return {}
-    return json.loads(p.read_text()).get(var.id, {})
+    recorded = json.loads(p.read_text()).get(var.id, {})
+    data = var.newest.st["data"]["sha256"]
+    return {name: rec["output"] for name, rec in recorded.items()
+            if name in RECIPES and rec.get("code") == RECIPES[name](var)
+            and rec.get("data_sha256") == data}
 
 
 def outputs_block(text: str | None) -> str:
@@ -220,7 +240,7 @@ def collection_readme(var, up: dict) -> str:
     out = var.oldest.st["stats"]
     outs = recipe_outputs(var)
     parts = [
-        f"# {collection_title(var.var)}",
+        f"# {collection_title(var)}",
         "",
         nav_line(rel),
         "",
@@ -253,7 +273,7 @@ def collection_readme(var, up: dict) -> str:
         "",
         f"Measured by `tools/make_cogs.py` over every valid pixel ({n['valid']:,} in "
         f"{new.year}, {n['valid_percent']} % of the grid; the land mask varies slightly "
-        "by year). Values in {v['unit']}; class columns "
+        f"by year). Values in {v['unit']}; class columns "
         "are shares of valid pixels.",
         "",
         year_table(var),
@@ -313,7 +333,7 @@ def collection_agents(var, up: dict) -> str:
     outs = recipe_outputs(var)
     new = var.newest
     parts = [
-        f"# Agent guide: {collection_title(var.var)}",
+        f"# Agent guide: {collection_title(var)}",
         "",
         "Every claim here is quoted from the Zenodo record or FAO Soils Bulletin 39, or "
         "measured from the data by `tools/make_cogs.py`.",
@@ -404,12 +424,12 @@ def decade_agents(var, decade: str, years) -> str:
 def root_readme(vars_, up: dict) -> str:
     rows = ["| Collection | Items | What it holds |", "|---|---:|---|"]
     for v in vars_:
-        rows.append(f"| [{collection_title(v.var)}](./{v.id}/collection.json) | "
+        rows.append(f"| [{collection_title(v)}](./{v.id}/collection.json) | "
                     f"{len(v.years)} | {v.v['quantity'].capitalize()}, {v.v['unit']}, "
                     f"{v.oldest.year} to {v.newest.year}; classes: "
                     f"{classes_title(v.var)} |")
     return "\n".join([
-        "# Global soil salinity and sodicity, 1980-2024",
+        f"# {root_title(vars_)}",
         "",
         nav_line("catalog.json"),
         "",
@@ -449,7 +469,7 @@ def root_readme(vars_, up: dict) -> str:
 
 def root_agents(vars_, up: dict) -> str:
     return "\n".join([
-        "# Agent guide: global soil salinity and sodicity, 1980-2024",
+        f"# Agent guide: {root_title(vars_)}",
         "",
         "Every claim here is quoted from the Zenodo record or measured from the data.",
         "",

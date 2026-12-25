@@ -57,8 +57,8 @@ check("new version, same bytes", (p["changed"], p["due"], p["record"]),
 
 probe = rec("300", [(A, "a2"), ("ECe_2025.tif", "n")])
 p = sync.plan(probe, state, have)
-check("re-made and new files are due, dropped listed", (p["due"], p["dropped"]),
-      ([A, "ECe_2025.tif"], [B]))
+check("re-made and new files are due, newest first; dropped listed", (p["due"], p["dropped"]),
+      (["ECe_2025.tif", A], [B]))
 
 p = sync.plan(copy.deepcopy(state), state, {A: "a"})
 check("a file with no state is due", (p["changed"], p["due"]), (True, [B]))

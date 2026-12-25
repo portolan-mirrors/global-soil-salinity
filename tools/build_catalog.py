@@ -69,7 +69,7 @@ BASEMAP = {
               "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
 }
 OVERVIEW_MAXZOOM = 6        # the overview COGs are on the zoom 6 grid
-TITLE = "Global soil salinity and sodicity, 1980-2024"
+TITLE = "Global soil salinity and sodicity"   # build() adds the year range
 GSD = 1000                  # the record: "1 km x 1 km"; pixels are 30 arc-seconds
 
 
@@ -173,7 +173,10 @@ class Year:
         self.coll = self.meta["collection"]
         self.start = f"{self.year}-01-01T00:00:00Z"
         self.end = f"{self.year}-12-31T23:59:59Z"
-        self.url = (f"https://zenodo.org/api/records/{up['record']}/files/"
+        # The record version this state's bytes came from: during a sync that
+        # spans several runs, a file not yet converted keeps its old version.
+        self.record = st["record"]
+        self.url = (f"https://zenodo.org/api/records/{st['record']}/files/"
                     f"{st['key']}/content")
         self.title = f"{docs.short(self.var)}, {self.year}"
 
@@ -221,21 +224,37 @@ class Variable:
         return next(y for y in self.years if y.year == year)
 
 
+def pending(up: dict) -> dict[str, list[str]]:
+    """Upstream files a sync has not converted yet: ``new`` (no state) and
+    ``changed`` (the state is of older bytes). Their items are absent or
+    describe the older bytes the bucket still holds."""
+    have = {}
+    for p in (STATE / "cogs").glob("*.json"):
+        st = json.loads(p.read_text())
+        have[st["key"]] = st["md5"]
+    files = {f["key"]: f["md5"] for f in up["files"]}
+    return {"new": sorted(set(files) - set(have)),
+            "changed": sorted(k for k in files if k in have and have[k] != files[k])}
+
+
 def load(up: dict) -> list[Variable]:
     files = {f["key"]: f for f in up["files"]}
     years = []
     for p in sorted((STATE / "cogs").glob("*.json")):
         st = json.loads(p.read_text())
         f = files.get(st["key"])
-        if not f or f["md5"] != st["md5"] or st["record"] != up["record"]:
-            raise SystemExit(f"state/cogs/{p.name} does not match state/upstream.json: run "
-                             "tools/make_cogs.py")
+        if not f:
+            raise SystemExit(f"state/cogs/{p.name}: {st['key']} is not in state/upstream.json "
+                             "(dropped upstream): run tools/sync.py")
+        if f["md5"] == st["md5"] and st["record"] != up["record"]:
+            raise SystemExit(f"state/cogs/{p.name}: same bytes as record {up['record']} but "
+                             f"names record {st['record']}: run tools/sync.py")
         if st["stats"].get("class_edges") != layers.edges_raw(layers.parse(st["key"])["var"]):
             raise SystemExit(f"state/cogs/{p.name} has old class edges: run tools/make_cogs.py")
         years.append(Year(st, up))
-    missing = sorted(set(files) - {y.st["key"] for y in years})
-    if missing:
-        raise SystemExit(f"files without a state: {missing}; run tools/make_cogs.py")
+    waiting = pending(up)
+    if waiting["new"] or waiting["changed"]:
+        print(f"note: not converted yet: {waiting}", file=sys.stderr)
     out = []
     for var, v in layers.VARIABLES.items():
         ys = [y for y in years if y.var == var]
@@ -383,7 +402,7 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
         "title": y.title,
         "description": (
             f"{y.v['quantity'].capitalize()} for {y.year}, 1 km, from Zenodo record "
-            f"{up['record']} (version {up['version']}). Over the {st['valid']:,} valid "
+            f"{y.record}. Over the {st['valid']:,} valid "
             f"pixels: mean {st['mean']:g} {y.v['unit']}, median "
             f"{st['percentiles']['p50']:g}, 99th percentile {st['percentiles']['p99']:g}, "
             f"maximum {st['maximum']:g}."),
@@ -397,10 +416,12 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
         "gss:variable": y.var,
         "gss:year": y.year,
         "renders": renders_for(var),
-        "sci:doi": up["doi"],
+        "sci:doi": f"10.5281/zenodo.{y.record}",
         "sci:citation": citation(up),
         "updated": utc(up["updated"]),
     }
+    item_rec = dict(up, record=y.record, doi=f"10.5281/zenodo.{y.record}") \
+        if y.record != up["record"] else up
     return {
         "type": "Feature",
         "stac_version": "1.1.0",
@@ -418,11 +439,11 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
             {"rel": "parent", "href": "../catalog.json", "type": "application/json",
              "title": docs.decade_title(var.var, y.decade)},
             {"rel": "collection", "href": "../../collection.json", "type": "application/json",
-             "title": docs.collection_title(var.var)},
+             "title": docs.collection_title(var)},
             {"rel": "license", "href": CC_BY, "type": "text/html",
              "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"},
-            via_link(up),
-            cite_link(up),
+            via_link(item_rec),
+            cite_link(item_rec),
             {"rel": "alternate", "href": browser(f"{y.dir}/{y.id}.json"), "type": "text/html",
              "title": "Open in the data browser"},
         ],
@@ -530,7 +551,7 @@ def collection_for(var: Variable, up: dict) -> dict:
                             EXT["raster"], EXT["render"], EXT["sci"], EXT["contacts"],
                             EXT["classification"]],
         "id": var.id,
-        "title": docs.collection_title(var.var),
+        "title": docs.collection_title(var),
         "description": docs.collection_description(var, up),
         "keywords": ["soil", v["name"], var.var, v["quantity"].split(" (")[0],
                      "salt-affected soils", "land degradation", "agriculture", "1 km",
@@ -610,7 +631,7 @@ def decade_catalog(var: Variable, decade: str, years: list[Year], up: dict) -> d
             {"rel": "root", "href": "../../catalog.json", "type": "application/json",
              "title": TITLE},
             {"rel": "parent", "href": "../collection.json", "type": "application/json",
-             "title": docs.collection_title(var.var)},
+             "title": docs.collection_title(var)},
             *doc_links("Decade README", "Decade agent guide"),
             *[{"rel": "item", "href": f"./{y.id}/{y.id}.json", "type": "application/geo+json",
                "title": y.title} for y in years],
@@ -644,7 +665,7 @@ def root_catalog(vars_: list[Variable], up: dict) -> dict:
             via_link(up),
             cite_link(up),
             *[{"rel": "child", "href": f"./{v.id}/collection.json", "type": "application/json",
-               "title": docs.collection_title(v.var)} for v in vars_],
+               "title": docs.collection_title(v)} for v in vars_],
             *nav_links("catalog.json"),
             *([{"rel": "icon", "href": "./_assets/icon.png", "type": "image/png",
                 "title": "Catalog icon (the FAO salinity class colours; not a publisher logo)"}]
@@ -698,10 +719,15 @@ def link_data(vars_: list[Variable], data: Path, partial: bool = False) -> None:
 
 
 def prune(vars_: list[Variable]) -> None:
-    """Remove generated item and decade directories the states no longer hold."""
+    """Remove generated item and decade directories the states no longer hold,
+    and styles for years that are no longer the oldest or the newest."""
     keep_dirs = {CATALOG / y.dir for v in vars_ for y in v.years}
     keep_dec = {CATALOG / v.id / d for v in vars_ for d in v.decades}
     for v in vars_:
+        keep_styles = {f"{v.oldest.year}.json", f"{v.newest.year}.json"}
+        for style in sorted((CATALOG / v.id / "styles").glob("*.json")):
+            if style.name not in keep_styles:
+                style.unlink()
         for dec in sorted((CATALOG / v.id).glob("*s")):
             if not dec.is_dir() or dec.name == "styles":
                 continue
@@ -713,13 +739,11 @@ def prune(vars_: list[Variable]) -> None:
                     shutil.rmtree(item)
 
 
-def build(data: Path | None, partial: bool = False,
-          converted_only: bool = False) -> list[Variable]:
+def build(data: Path | None, partial: bool = False) -> list[Variable]:
     up = json.loads((STATE / "upstream.json").read_text())
-    if converted_only:      # a development preview while conversion runs
-        have = {json.loads(p.read_text())["key"] for p in (STATE / "cogs").glob("*.json")}
-        up = dict(up, files=[f for f in up["files"] if f["key"] in have])
     vars_ = load(up)
+    global TITLE
+    TITLE = docs.root_title(vars_)
     prune(vars_)
     if data:
         link_data(vars_, data, partial)
@@ -755,10 +779,8 @@ def main() -> int:
                     help="symlink the hosted COGs from this directory (work/data)")
     ap.add_argument("--partial", action="store_true",
                     help="with --data: link only the files that are there")
-    ap.add_argument("--converted-only", action="store_true",
-                    help="development preview: only the files that have a state")
     args = ap.parse_args()
-    vars_ = build(args.data, args.partial, args.converted_only)
+    vars_ = build(args.data, args.partial)
     print(f"built {len(vars_)} collection(s), "
           f"{sum(len(v.years) for v in vars_)} item(s)")
     return 0

@@ -43,11 +43,14 @@ version of the record (one API request) and compares it with
 - nothing changed: the run stops, reads nothing else and publishes nothing;
 - a metadata edit or a new version with the same files: the state and the
   tree are rebuilt and republished; nothing is downloaded;
-- a new or changed GeoTIFF: it is downloaded whole through `tools/zenodo.py`
-  (one request at a time, at least 1.1 s apart), converted to its two COGs,
-  uploaded and deleted from the runner; the overview and thumbnail follow the
-  newest year; the tree is rebuilt, gated and published (the root catalog
-  last), and a second job commits `state/` and the tracked metadata to main;
+- new or changed GeoTIFFs: up to eight a run, newest years first, are
+  downloaded whole through `tools/zenodo.py` (one request at a time, at least
+  1.1 s apart) and converted to their two COGs; the overview and thumbnail
+  follow the newest year; the tree is rebuilt, gated and published (the COGs
+  first, the root catalog last); a second job commits `state/` and the
+  tracked metadata to main, and a third starts the next run while files
+  remain due. Until a file is reached, its item keeps describing the older
+  bytes the bucket holds;
 - a file name the catalog cannot place fails the run and opens an issue for
   a person.
 

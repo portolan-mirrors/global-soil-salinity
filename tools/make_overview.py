@@ -31,6 +31,7 @@ gdal.UseExceptions()
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "work" / "data"
 STATE = ROOT / "state"
+PUBLIC = "https://data.source.coop/portolan-mirrors/global-soil-salinity"
 HALF = 20037508.342789244
 ZOOM = 6
 SIZE = 256 * 2 ** ZOOM
@@ -55,13 +56,37 @@ def newest_items() -> dict[str, dict]:
     return best
 
 
+def stale() -> list[str]:
+    """Collections whose overview is missing or not from the newest year."""
+    out = []
+    for coll, item in sorted(newest_items().items()):
+        sp = STATE / "overviews" / f"{coll}.json"
+        if not sp.exists() or json.loads(sp.read_text())["source_sha256"] != \
+                item["state"]["classes"]["sha256"]:
+            out.append(coll)
+    return out
+
+
+def class_cog(item: dict) -> Path:
+    """The newest year's class COG: the local copy, or (a sync runner that did
+    not convert it in this run) the published one, fetched and checked."""
+    src = DATA / item["dir"] / "classes.tif"
+    want = item["state"]["classes"]["sha256"]
+    if not src.exists() or hashlib.sha256(src.read_bytes()).hexdigest() != want:
+        import urllib.request
+        url = f"{PUBLIC}/{item['dir']}/classes.tif"
+        data = urllib.request.urlopen(url, timeout=300).read()
+        if hashlib.sha256(data).hexdigest() != want:
+            raise SystemExit(f"{src} is missing and {url} does not match its state: run "
+                             "tools/make_cogs.py")
+        src.parent.mkdir(parents=True, exist_ok=True)
+        src.write_bytes(data)
+    return src
+
+
 def render(item: dict) -> dict:
     coll = item["collection"]
-    src = DATA / item["dir"] / "classes.tif"
-    if not src.exists():
-        raise SystemExit(f"{src} is missing: run tools/make_cogs.py")
-    if hashlib.sha256(src.read_bytes()).hexdigest() != item["state"]["classes"]["sha256"]:
-        raise SystemExit(f"{src} does not match its state: run tools/make_cogs.py")
+    src = class_cog(item)
     out = DATA / coll / "overview.tif"
     warped = out.with_name("overview.warp.tif")
     gdal.Warp(str(warped), str(src), options=gdal.WarpOptions(
@@ -104,15 +129,10 @@ def main() -> int:
                     help="only collections whose overview is not from the newest item")
     args = ap.parse_args()
     (STATE / "overviews").mkdir(parents=True, exist_ok=True)
+    todo = stale() if args.if_stale else sorted(newest_items())
     for coll, item in sorted(newest_items().items()):
-        if args.collection and coll not in args.collection:
-            continue
-        sp = STATE / "overviews" / f"{coll}.json"
-        if args.if_stale and sp.exists():
-            have = json.loads(sp.read_text())
-            if have["source_sha256"] == item["state"]["classes"]["sha256"]:
-                continue
-        render(item)
+        if coll in todo and (not args.collection or coll in args.collection):
+            render(item)
     return 0
 
 
