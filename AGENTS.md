@@ -70,6 +70,9 @@ is hand-written: edit the generator, run it, and commit its output.
 * `state/cogs/<VAR>_<YEAR>.json`: per file, the grid, the digests of its two
   COGs, and exact statistics and class counts over every valid pixel
   (`tools/make_cogs.py`).
+* `state/web/<item>.json`: for the years the styles draw, the source digest,
+  grid, statistics and digests of the Web Mercator display COGs
+  (`tools/make_web_cogs.py`; maplibre-cog-protocol reads only EPSG:3857).
 * `state/overviews/<collection>.json`: the collection overview's digests
   (`tools/make_overview.py`).
 * `state/doc_outputs.json`: what the documented recipes printed against the
@@ -88,6 +91,7 @@ uv venv --system-site-packages --python /usr/bin/python3 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python tools/zenodo.py > state/upstream.json
 .venv/bin/python tools/make_cogs.py --download   # one file at a time
+.venv/bin/python tools/make_web_cogs.py
 .venv/bin/python tools/make_overview.py
 .venv/bin/python tools/make_thumbnail.py
 .venv/bin/python tools/icon.py

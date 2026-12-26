@@ -17,7 +17,7 @@ embedded statistics, and that its pixels at known land points equal the
 source's. ``state/web/<item>.json`` records the source digest and the
 output's digests; a COG is rebuilt when its source changes.
 
-    python tools/make_web_cogs.py            # every missing or stale one
+    python tools/make_web_cogs.py            # every stale one, or missing from work/data
     python tools/make_web_cogs.py --check    # list what is stale, build nothing
 """
 from __future__ import annotations
@@ -86,13 +86,19 @@ def source_name(kind: str) -> str:
     return {"classes": "classes", "values": "data"}[kind]
 
 
-def stale() -> list[tuple[dict, str]]:
+def stale(local: bool = False) -> list[tuple[dict, str]]:
+    """Targets whose state is missing or from another source COG; with
+    ``local``, also those whose file is not in work/data at its recorded size
+    (a fresh clone has the states and no files). A sync runner leaves
+    ``local`` off: the files it does not rebuild are already in the bucket."""
     out = []
     for item, kind in targets():
         sp = state_path(item)
         have = json.loads(sp.read_text()).get(kind) if sp.exists() else None
         want = item["state"][source_name(kind)]["sha256"]
-        if not have or have["source_sha256"] != want:
+        f = DATA / item["dir"] / f"web-{kind}.tif"
+        if not have or have["source_sha256"] != want or (
+                local and (not f.exists() or f.stat().st_size != have["size"])):
             out.append((item, kind))
     return out
 
@@ -199,7 +205,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="list what is stale")
     args = ap.parse_args()
-    todo = stale()
+    todo = stale(local=True)
     if args.check:
         for item, kind in todo:
             print(item["item"], kind)

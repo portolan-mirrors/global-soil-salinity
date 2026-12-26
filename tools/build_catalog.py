@@ -441,7 +441,7 @@ def web_asset(y: Year, kind: str) -> dict:
     if classes:
         out["classification:classes"] = class_entries(y.var)
     else:
-        band.update({"scale": layers.SCALE, "offset": 0, "unit": y.v["unit"]})
+        band.update({"unit": y.v["unit"], "raster:scale": layers.SCALE, "raster:offset": 0})
     out["bands"] = [band]
     return out
 
@@ -820,7 +820,9 @@ def link_data(vars_: list[Variable], data: Path, partial: bool = False) -> None:
         if not src.exists():
             if partial:
                 continue
-            raise SystemExit(f"{src} is missing: run tools/make_cogs.py / make_overview.py")
+            tool = ("make_web_cogs.py" if src.name.startswith("web-") else
+                    "make_overview.py" if src.name == "overview.tif" else "make_cogs.py")
+            raise SystemExit(f"{src} is missing: run tools/{tool}")
         dst.parent.mkdir(parents=True, exist_ok=True)
         if dst.is_symlink() or dst.exists():
             if dst.is_symlink() and dst.resolve() == src.resolve():

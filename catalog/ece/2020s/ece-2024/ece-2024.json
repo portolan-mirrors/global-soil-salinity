@@ -369,9 +369,9 @@
       "stddev": 1355.8639322051,
       "valid_percent": 17.11
      },
-     "scale": 0.001,
-     "offset": 0,
-     "unit": "dS/m"
+     "unit": "dS/m",
+     "raster:scale": 0.001,
+     "raster:offset": 0
     }
    ]
   },
