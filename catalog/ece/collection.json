@@ -284,7 +284,16 @@
    "title": "Data COG in Web Mercator for the styles (newest year)",
    "proj:code": "EPSG:3857",
    "data_type": "uint32",
-   "nodata": 4294967295
+   "nodata": 4294967295,
+   "bands": [
+    {
+     "data_type": "uint32",
+     "nodata": 4294967295,
+     "unit": "dS/m",
+     "raster:scale": 0.001,
+     "raster:offset": 0
+    }
+   ]
   },
   "source": {
    "type": "image/tiff; application=geotiff",
