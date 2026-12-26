@@ -131,8 +131,10 @@ def record_quote(up: dict) -> str:
 
 def style_description(var, y, newest: bool) -> str:
     v = var.v
-    zooms = (f"Zooms 0 to {6} draw the 2.4 km overview COG of {y.year}; from zoom 7 the 1 km "
-             "class COG" if newest else "Every zoom draws the 1 km class COG")
+    zooms = (f"Zooms 0 to {6} draw the 2.4 km overview COG of {y.year}; from zoom 7 the "
+             "Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour)"
+             if newest else "Every zoom draws the Web Mercator copy of the class COG (zoom 8, "
+             "about 611 m, nearest neighbour)")
     return (f"{short(var.var)} in {y.year} over Esri World Light Gray, in "
             f"{classes_title(var.var)} ({classes_cite(var.var)}): "
             + ", ".join(f"{layers.class_label(c, v['unit'])} {c[4]}" for c in v["classes"])
@@ -142,8 +144,9 @@ def style_description(var, y, newest: bool) -> str:
 
 def values_style_description(var, ramp: str) -> str:
     v = var.v
-    return (f"{short(var.var)} in {var.newest.year} as values, not classes: the 1 km data "
-            f"COG on Source Cooperative at every zoom, on maplibre-cog-protocol's {ramp} "
+    return (f"{short(var.var)} in {var.newest.year} as values, not classes: the Web "
+            "Mercator copy of the data COG (zoom 8, about 611 m, nearest neighbour) on Source "
+            f"Cooperative at every zoom, on maplibre-cog-protocol's {ramp} "
             f"ramp from 0 (lightest) to {ramp_max(var):g} {v['unit']} (darkest); higher "
             "values take the darkest colour. No data is transparent. Shows the gradients "
             "inside each class that the class styles hide. Needs maplibre-cog-protocol for "
@@ -432,7 +435,7 @@ def collection_readme(var, up: dict) -> str:
         + narrative(var),
         "",
         f"This collection has {len(var.years)} items, one per year, in "
-        f"{len(var.decades)} decade subcatalogs. Each item has three assets:",
+        f"{len(var.decades)} decade subcatalogs. Each item has these assets:",
         "",
         "- `data`: a lossless COG copy of the upstream GeoTIFF. uint32 values; multiply by "
         f"{layers.SCALE:g} for {v['unit']} (the record: \"the scale factor for ECe and ESP "
@@ -442,6 +445,10 @@ def collection_readme(var, up: dict) -> str:
         "(table below), with the class colours embedded. The data browser draws it at full "
         "resolution.",
         "- `source`: Zenodo's original file, linked in place.",
+        f"- `web-classes` ({var.oldest.year} and {var.newest.year}) and `web-values` "
+        f"({var.newest.year}): Web Mercator display copies (zoom 8, nearest neighbour) that "
+        "the styles draw, because maplibre-cog-protocol reads only EPSG:3857. Use `data` "
+        "for analysis.",
         "",
         "## Classes",
         "",
@@ -662,7 +669,9 @@ def root_agents(vars_, up: dict) -> str:
         "(stac-geoparquet, one row per year; `gss:year` is the year, `assets.data.href` "
         "the COG). Use it rather than walking the tree.",
         "- Per item: `data.tif` (the values), `classes.tif` (the classes) and `source` "
-        "(Zenodo's file).",
+        "(Zenodo's file). The years the styles draw (the newest and the oldest) also have "
+        "`web-classes.tif` and, for the newest, `web-values.tif`: EPSG:3857 display copies "
+        "for maplibre-cog-protocol, warped by nearest neighbour. Analyse `data.tif`, not them.",
         "",
         "## Values and grid",
         "",

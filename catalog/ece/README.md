@@ -6,11 +6,12 @@ Yearly global maps of soil salinity: the electrical conductivity of the saturate
 
 Why it matters, in [FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e04.htm): "Excess soil salinity causes poor and spotty stands of crops, uneven and stunted growth and poor yields, the extent depending on the degree of salinity." In 2024, 7.2 % of the mapped pixels are moderately saline or higher (class 3 and above), against 2.0 % in 1980, over each year's own mask (see Known issues).
 
-This collection has 45 items, one per year, in 5 decade subcatalogs. Each item has three assets:
+This collection has 45 items, one per year, in 5 decade subcatalogs. Each item has these assets:
 
 - `data`: a lossless COG copy of the upstream GeoTIFF. uint32 values; multiply by 0.001 for dS/m (the record: "the scale factor for ECe and ESP maps is 0.001"). 4294967295 is nodata. The scale, unit and nodata are in the file and in `bands`.
 - `classes`: uint8, the class of each pixel in FAO salinity classes (table below), with the class colours embedded. The data browser draws it at full resolution.
 - `source`: Zenodo's original file, linked in place.
+- `web-classes` (1980 and 2024) and `web-values` (2024): Web Mercator display copies (zoom 8, nearest neighbour) that the styles draw, because maplibre-cog-protocol reads only EPSG:3857. Use `data` for analysis.
 
 ## Classes
 

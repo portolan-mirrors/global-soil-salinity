@@ -186,6 +186,12 @@ class Year:
         self.url = (f"https://zenodo.org/api/records/{st['record']}/files/"
                     f"{st['key']}/content")
         self.title = f"{docs.short(self.var)}, {self.year}"
+        # Web Mercator display COGs (tools/make_web_cogs.py), for styled years,
+        # kept only while they were made from this state's COGs.
+        wp = STATE / "web" / f"{self.id}.json"
+        web = json.loads(wp.read_text()) if wp.exists() else {}
+        self.web = {k: w for k, w in web.items()
+                    if w["source_sha256"] == st["data" if k == "values" else k]["sha256"]}
 
     @property
     def bbox(self) -> list[float]:
@@ -401,6 +407,45 @@ def classes_asset(y: Year) -> dict:
     }
 
 
+def web_asset(y: Year, kind: str) -> dict:
+    w = y.web[kind]
+    a, b, c, d, e, f = w["transform"]
+    rows, cols = w["shape"]
+    classes = kind == "classes"
+    out = {
+        "href": f"./web-{kind}.tif",
+        "type": COG,
+        "roles": ["visual"],
+        "title": (f"{y.title}, {docs.classes_title(y.var) if classes else 'values'}, "
+                  f"Web Mercator display COG (zoom {w['zoom']})"),
+        "description": (
+            f"The {'class' if classes else 'data'} COG of this item warped to EPSG:3857 on "
+            f"the GoogleMapsCompatible tiling scheme at zoom {w['zoom']} (about 611 m at the "
+            "equator, finer than the source everywhere), nearest neighbour, so every pixel "
+            "holds a source value; "
+            + ("mode overviews, the same colour table and classes. " if classes else
+               f"average overviews, the same scale ({layers.SCALE:g}), unit and nodata. ")
+            + "maplibre-cog-protocol reads only EPSG:3857, so the styles draw this; analyse "
+            f"the {'classes' if classes else 'data'} asset instead (tools/make_web_cogs.py)."),
+        "file:size": w["size"],
+        "file:checksum": sha256_multihash(w["sha256"]),
+        "proj:code": "EPSG:3857",
+        "proj:shape": [rows, cols],
+        "proj:transform": [a, b, c, d, e, f],
+        "data_type": "uint8" if classes else "uint32",
+        "nodata": 0 if classes else layers.NODATA,
+    }
+    stats = {k: w["stats"][k] for k in ("minimum", "maximum", "mean", "stddev",
+                                         "valid_percent")}
+    band = {"data_type": out["data_type"], "nodata": out["nodata"], "statistics": stats}
+    if classes:
+        out["classification:classes"] = class_entries(y.var)
+    else:
+        band.update({"scale": layers.SCALE, "offset": 0, "unit": y.v["unit"]})
+    out["bands"] = [band]
+    return out
+
+
 def source_asset(y: Year) -> dict:
     return {
         "href": y.url,
@@ -471,6 +516,7 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
              "title": "Open in the data browser"},
         ],
         "assets": {"data": data_asset(y), "classes": classes_asset(y),
+                   **{f"web-{k}": web_asset(y, k) for k in sorted(y.web)},
                    "source": source_asset(y)},
     }
 
@@ -479,7 +525,11 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
 
 def style_for(var: Variable, y: Year) -> dict:
     ov_url = f"cog://{PUBLIC}/{var.id}/overview.tif"
-    full_url = f"cog://{PUBLIC}/{y.dir}/classes.tif"
+    if "classes" not in y.web:
+        raise SystemExit(f"{y.id}: no current Web Mercator class COG: run "
+                         "tools/make_web_cogs.py")
+    # maplibre-cog-protocol reads only EPSG:3857: the display copy, not classes.tif.
+    full_url = f"cog://{PUBLIC}/{y.dir}/web-classes.tif"
     attribution = docs.attribution()
     newest = y is var.newest
     sources = {"basemap": BASEMAP}
@@ -513,7 +563,11 @@ def values_style(var: Variable) -> dict:
     """The newest year's values on a continuous ramp, from the data COG."""
     y = var.newest
     vmax = docs.ramp_max(var)
-    url = f"cog://{PUBLIC}/{y.dir}/data.tif#color:{VALUE_RAMP[var.var]},0,{vmax:g},c"
+    if "values" not in y.web:
+        raise SystemExit(f"{y.id}: no current Web Mercator values COG: run "
+                         "tools/make_web_cogs.py")
+    url = (f"cog://{PUBLIC}/{y.dir}/web-values.tif"
+           f"#color:{VALUE_RAMP[var.var]},0,{vmax:g},c")
     return {
         "version": 8,
         "name": f"{docs.short(var.var)}, {y.year}, values",
@@ -760,7 +814,7 @@ def link_data(vars_: list[Variable], data: Path, partial: bool = False) -> None:
         if var.ov:
             pairs.append((data / var.id / "overview.tif", CATALOG / var.id / "overview.tif"))
         for y in var.years:
-            for name in ("data.tif", "classes.tif"):
+            for name in ("data.tif", "classes.tif", *(f"web-{k}.tif" for k in y.web)):
                 pairs.append((data / y.dir / name, CATALOG / y.dir / name))
     for src, dst in pairs:
         if not src.exists():

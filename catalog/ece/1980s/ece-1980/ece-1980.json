@@ -257,6 +257,82 @@
     }
    ]
   },
+  "web-classes": {
+   "href": "./web-classes.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Soil salinity (ECe), 1980, FAO salinity classes, Web Mercator display COG (zoom 8)",
+   "description": "The class COG of this item warped to EPSG:3857 on the GoogleMapsCompatible tiling scheme at zoom 8 (about 611 m at the equator, finer than the source everywhere), nearest neighbour, so every pixel holds a source value; mode overviews, the same colour table and classes. maplibre-cog-protocol reads only EPSG:3857, so the styles draw this; analyse the classes asset instead (tools/make_web_cogs.py).",
+   "file:size": 27050727,
+   "file:checksum": "1220c9b911b0aeaa639b63b167cca22c2bacf92eb7c3fd05317fdedd6b42ff7473ae",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    65536,
+    65536
+   ],
+   "proj:transform": [
+    611.49622628141,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -611.49622628141,
+    20037508.342789244
+   ],
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "non-saline",
+     "title": "Non saline (0 to < 2 dS/m)",
+     "description": "Salinity effects negligible",
+     "color_hint": "EBE8C3"
+    },
+    {
+     "value": 2,
+     "name": "slightly-saline",
+     "title": "Slightly saline (2 to < 4 dS/m)",
+     "description": "Yields of sensitive crops may be restricted",
+     "color_hint": "FEC44F"
+    },
+    {
+     "value": 3,
+     "name": "moderately-saline",
+     "title": "Moderately saline (4 to < 8 dS/m)",
+     "description": "Yields of many crops are restricted",
+     "color_hint": "FD8D3C"
+    },
+    {
+     "value": 4,
+     "name": "strongly-saline",
+     "title": "Strongly saline (8 to < 16 dS/m)",
+     "description": "Only tolerant crops yield satisfactorily",
+     "color_hint": "E31A1C"
+    },
+    {
+     "value": 5,
+     "name": "very-strongly-saline",
+     "title": "Very strongly saline (≥ 16 dS/m)",
+     "description": "Only a few very tolerant crops yield satisfactorily",
+     "color_hint": "800026"
+    }
+   ],
+   "bands": [
+    {
+     "data_type": "uint8",
+     "nodata": 0,
+     "statistics": {
+      "minimum": 1.0,
+      "maximum": 5.0,
+      "mean": 1.146859057965,
+      "stddev": 0.39296739576989,
+      "valid_percent": 16.0
+     }
+    }
+   ]
+  },
   "source": {
    "href": "https://zenodo.org/api/records/16430116/files/ECe_1980.tif/content",
    "type": "image/tiff; application=geotiff",

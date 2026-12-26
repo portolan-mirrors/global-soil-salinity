@@ -11,7 +11,7 @@ Root: `https://data.source.coop/portolan-mirrors/global-soil-salinity/catalog.js
 
 - Items are `<collection>-<year>` under decade subcatalogs, `<collection>/<decade>/<collection>-<year>/` (for example `ece/2020s/ece-2024/`).
 - Each collection has an item index, `<collection>/items.parquet` (stac-geoparquet, one row per year; `gss:year` is the year, `assets.data.href` the COG). Use it rather than walking the tree.
-- Per item: `data.tif` (the values), `classes.tif` (the classes) and `source` (Zenodo's file).
+- Per item: `data.tif` (the values), `classes.tif` (the classes) and `source` (Zenodo's file). The years the styles draw (the newest and the oldest) also have `web-classes.tif` and, for the newest, `web-values.tif`: EPSG:3857 display copies for maplibre-cog-protocol, warped by nearest neighbour. Analyse `data.tif`, not them.
 
 ## Values and grid
 

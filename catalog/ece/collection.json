@@ -362,8 +362,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50854,
-   "file:checksum": "1220e8096bf057e63a3e714e1711cb32097f2fd60836eec812087790a410ca6f5f3d"
+   "file:size": 72919,
+   "file:checksum": "1220c05a2830ce13063ca4330e952b51944937e22750960c6ff67a30f7686401a889"
   },
   "overview": {
    "href": "./overview.tif",
@@ -426,9 +426,9 @@
     "default"
    ],
    "title": "Soil salinity (ECe), 2024, FAO salinity classes",
-   "description": "Soil salinity (ECe) in 2024 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1918,
-   "file:checksum": "122076bde0d97fc32ce7d5d47893e2e0b6455a2f8d9d05515b130e47aedfb6463515"
+   "description": "Soil salinity (ECe) in 2024 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1983,
+   "file:checksum": "1220a352c5934cf7b3f58e47a9e37be865da2254bf7da8c9b07a83717ea0c67dfd58"
   },
   "style-1980": {
    "href": "./styles/1980.json",
@@ -437,9 +437,9 @@
     "style"
    ],
    "title": "Soil salinity (ECe), 1980, FAO salinity classes",
-   "description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1407,
-   "file:checksum": "1220498540e31ff77491f7112f3f67cc6a644a3e9186699e517197c1c79cdd05fb2c"
+   "description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Every zoom draws the Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1472,
+   "file:checksum": "12201e5aba3419e043735c31caaa3c57cc6f96649ee72a83fd295419450aaa332c15"
   },
   "style-2024-values": {
    "href": "./styles/2024-values.json",
@@ -448,9 +448,9 @@
     "style"
    ],
    "title": "Soil salinity (ECe), 2024, values",
-   "description": "Soil salinity (ECe) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerYlOrBr9 ramp from 0 (lightest) to 8 dS/m (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1300,
-   "file:checksum": "12205443470fb894494705c02249232a6da5aaeae149751d22c36d758c5c707db1ea"
+   "description": "Soil salinity (ECe) in 2024 as values, not classes: the Web Mercator copy of the data COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerYlOrBr9 ramp from 0 (lightest) to 8 dS/m (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1367,
+   "file:checksum": "122006445b1cb18734159d7f7ecdaecf2818f345aac5fda3c185543891b57cd640d4"
   },
   "thumbnail": {
    "href": "./thumbnail.png",

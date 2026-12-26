@@ -2,7 +2,7 @@
  "version": 8,
  "name": "Soil sodicity (ESP), 2024, sodicity classes",
  "metadata": {
-  "portolan:description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+  "portolan:description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
  },
  "sources": {
   "basemap": {
@@ -23,7 +23,7 @@
   "classes": {
    "type": "raster",
    "tileSize": 256,
-   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/classes.tif",
+   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/web-classes.tif",
    "attribution": "Wang, T. (2025), global soil salinity and sodicity maps (Zenodo), CC BY 4.0"
   }
  },

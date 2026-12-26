@@ -2,7 +2,7 @@
  "version": 8,
  "name": "Soil sodicity (ESP), 2024, values",
  "metadata": {
-  "portolan:description": "Soil sodicity (ESP) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerPuBu9 ramp from 0 (lightest) to 15 % (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources."
+  "portolan:description": "Soil sodicity (ESP) in 2024 as values, not classes: the Web Mercator copy of the data COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerPuBu9 ramp from 0 (lightest) to 15 % (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources."
  },
  "sources": {
   "basemap": {
@@ -16,7 +16,7 @@
   "values": {
    "type": "raster",
    "tileSize": 256,
-   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/data.tif#color:BrewerPuBu9,0,15,c",
+   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/web-values.tif#color:BrewerPuBu9,0,15,c",
    "attribution": "Wang, T. (2025), global soil salinity and sodicity maps (Zenodo), CC BY 4.0"
   }
  },

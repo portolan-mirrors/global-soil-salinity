@@ -190,6 +190,9 @@ def main() -> int:
         if not overview.exists():
             make_overview.render(make_overview.newest_items()[coll])
         make_thumbnail.render(overview, ROOT / "catalog" / coll / "thumbnail.png")
+    # The styles' Web Mercator display copies follow the newest and oldest years.
+    import make_web_cogs
+    make_web_cogs.update()
     # Link what this run made; publish.py checks the rest is in the bucket.
     build_catalog.build(DATA, partial=True)
     PENDING.unlink()

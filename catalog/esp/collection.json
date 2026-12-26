@@ -361,8 +361,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50877,
-   "file:checksum": "122029b3fe48f83a0744a5c7acf4b2810d770ac5b042eddbbfc557934d3bd629c343"
+   "file:size": 73008,
+   "file:checksum": "12206012dde78f535193ff7830d88f32d8b2bedfe2dd590d53072c30872934a18d1e"
   },
   "overview": {
    "href": "./overview.tif",
@@ -425,9 +425,9 @@
     "default"
    ],
    "title": "Soil sodicity (ESP), 2024, sodicity classes",
-   "description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1888,
-   "file:checksum": "1220c747470274c165c014115d6e5b2ab0ca3d3ff949f3093ff8ffaa9d005e28a76a"
+   "description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1953,
+   "file:checksum": "122077148bf6dd429e322f45597bc5bd20149c895a31c914680478a9ab7da7e6677e"
   },
   "style-1980": {
    "href": "./styles/1980.json",
@@ -436,9 +436,9 @@
     "style"
    ],
    "title": "Soil sodicity (ESP), 1980, sodicity classes",
-   "description": "Soil sodicity (ESP) in 1980 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1377,
-   "file:checksum": "122066f275404443f2ae9cff1319e8580b9ef8fae995bbeb58711d28c55312b60c19"
+   "description": "Soil sodicity (ESP) in 1980 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Every zoom draws the Web Mercator copy of the class COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1442,
+   "file:checksum": "1220b2e753c841b75c4b236d86d2aeb84d7f3f93b45d1c54ba19454e1771df06743a"
   },
   "style-2024-values": {
    "href": "./styles/2024-values.json",
@@ -447,9 +447,9 @@
     "style"
    ],
    "title": "Soil sodicity (ESP), 2024, values",
-   "description": "Soil sodicity (ESP) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerPuBu9 ramp from 0 (lightest) to 15 % (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1295,
-   "file:checksum": "1220c8b6d346e6fb5e541785ce441e2cedda3d0cc97785e56fc48e856bce6ba1b026"
+   "description": "Soil sodicity (ESP) in 2024 as values, not classes: the Web Mercator copy of the data COG (zoom 8, about 611 m, nearest neighbour) on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerPuBu9 ramp from 0 (lightest) to 15 % (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1362,
+   "file:checksum": "1220aa8a4a9b82d4be9d95a9cb0c5d5f190ebd244fcb8203167ee096be8625c06974"
   },
   "thumbnail": {
    "href": "./thumbnail.png",

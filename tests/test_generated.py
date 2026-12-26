@@ -115,6 +115,33 @@ for href in children:
     print(f"ok  {cid}: {len(rows)} items")
 
 
+# maplibre-cog-protocol reads only EPSG:3857: every cog:// source in a style
+# must be an asset declared in EPSG:3857 (an overview or a web-* display COG).
+PUBLIC_BASE = "https://data.source.coop/portolan-mirrors/global-soil-salinity/"
+declared = {}
+for path in CATALOG.rglob("*.json"):
+    if path.parent.name == "styles":
+        continue
+    obj = json.loads(path.read_text())
+    for a in (obj.get("assets") or {}).values():
+        href = a.get("href", "")
+        if href.startswith("./") and href.endswith(".tif"):
+            rel = (path.parent / href[2:]).relative_to(CATALOG).as_posix()
+            declared[rel] = a.get("proj:code")
+n_cog = 0
+for style in CATALOG.glob("*/styles/*.json"):
+    for src in json.loads(style.read_text())["sources"].values():
+        url = src.get("url", "")
+        if not url.startswith("cog://"):
+            continue
+        n_cog += 1
+        rel = url[len("cog://"):].split("#")[0].removeprefix(PUBLIC_BASE)
+        if declared.get(rel) != "EPSG:3857":
+            failures.append(f"{style.relative_to(ROOT)}: {rel} is not a declared EPSG:3857 "
+                            f"asset ({declared.get(rel)!r})")
+print(f"ok  {n_cog} cog:// style sources checked for EPSG:3857")
+
+
 # The tree is the generator's output: a rebuild from state/ changes no byte of
 # any JSON or Markdown file under catalog/.
 def snapshot() -> dict:

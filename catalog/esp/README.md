@@ -6,11 +6,12 @@ Yearly global maps of soil sodicity: the exchangeable sodium percentage (ESP), i
 
 Why it matters, in [FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e05.htm): "As the proportion of exchangeable sodium increases, the soil tends to become more dispersed which results in the breakdown of soil aggregates and lowers the permeability of the soil to air and water." In 2024, 5.0 % of the mapped pixels are moderate or higher (class 3 and above), against 7.1 % in 1980, over each year's own mask (see Known issues).
 
-This collection has 45 items, one per year, in 5 decade subcatalogs. Each item has three assets:
+This collection has 45 items, one per year, in 5 decade subcatalogs. Each item has these assets:
 
 - `data`: a lossless COG copy of the upstream GeoTIFF. uint32 values; multiply by 0.001 for % (the record: "the scale factor for ECe and ESP maps is 0.001"). 4294967295 is nodata. The scale, unit and nodata are in the file and in `bands`.
 - `classes`: uint8, the class of each pixel in sodicity classes (table below), with the class colours embedded. The data browser draws it at full resolution.
 - `source`: Zenodo's original file, linked in place.
+- `web-classes` (1980 and 2024) and `web-values` (2024): Web Mercator display copies (zoom 8, nearest neighbour) that the styles draw, because maplibre-cog-protocol reads only EPSG:3857. Use `data` for analysis.
 
 ## Classes
 
