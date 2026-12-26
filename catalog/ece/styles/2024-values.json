@@ -1,0 +1,39 @@
+{
+ "version": 8,
+ "name": "Soil salinity (ECe), 2024, values",
+ "metadata": {
+  "portolan:description": "Soil salinity (ECe) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerYlOrBr9 ramp from 0 (lightest) to 8 dS/m (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "values": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/2020s/ece-2024/data.tif#color:BrewerYlOrBr9,0,8,c",
+   "attribution": "Wang, T. (2025), global soil salinity and sodicity maps (Zenodo), CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "values",
+   "type": "raster",
+   "source": "values",
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.9
+   }
+  }
+ ]
+}

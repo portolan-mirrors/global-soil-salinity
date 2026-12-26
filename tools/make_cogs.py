@@ -177,7 +177,7 @@ def classes_and_stats(src_path: Path, var: str, tmp_dir: Path) -> tuple[Path, di
         if r.size:
             rows_valid += [y + int(r[0]), y + int(r[-1])]
         cls = np.zeros(a.shape, dtype=np.uint8)
-        cls[valid] = (np.searchsorted(edges, v, side="right") + 1).astype(np.uint8)
+        cls[valid] = layers.classify(v, var)
         ob.WriteArray(cls, 0, y)
         if v.size:
             n += v.size

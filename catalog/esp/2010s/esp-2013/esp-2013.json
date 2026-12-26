@@ -213,7 +213,7 @@
     "visual"
    ],
    "title": "Soil sodicity (ESP), 2013, sodicity classes, 1 km (COG)",
-   "description": "uint8, the class of each pixel of the data asset under limits from FAO Soils Bulletin 39, chapter 4: 1 to 5 (see classification:classes), 0 for nodata; the class colours are the embedded colour table. Same grid as the data, mode overviews. Made by tools/make_cogs.py; a value on a class edge belongs to the upper class.",
+   "description": "uint8, the class of each pixel of the data asset under limits from FAO Soils Bulletin 39, chapter 4: 1 to 5 (see classification:classes), 0 for nodata; the class colours are the embedded colour table. Same grid as the data, mode overviews. Made by tools/make_cogs.py; each class is lower <= value < upper, so a value on an edge belongs to the upper class.",
    "file:size": 20885454,
    "file:checksum": "1220a92288e71a4d4775be800fe7d9c83bdfb3898ab2541a56b0242a22eb8115e0ac",
    "data_type": "uint8",
@@ -223,36 +223,36 @@
     {
      "value": 1,
      "name": "very-low",
-     "title": "Very low (0 to 2) %",
+     "title": "Very low (0 to < 2 %)",
      "description": "Below the lowest FAO 39 limit (this mirror's split)",
      "color_hint": "E2EBF3"
     },
     {
      "value": 2,
      "name": "low",
-     "title": "Low (2 to 6) %",
+     "title": "Low (2 to < 6 %)",
      "description": "Below the lower limit FAO 39 mentions for some soils (6)",
      "color_hint": "9ECAE1"
     },
     {
      "value": 3,
      "name": "moderate",
-     "title": "Moderate (6 to 10) %",
-     "description": "Above FAO 39's lower limit for some soils (6)",
+     "title": "Moderate (6 to < 10 %)",
+     "description": "At or above FAO 39's lower limit for some soils (6)",
      "color_hint": "4292C6"
     },
     {
      "value": 4,
      "name": "high-not-sodic",
-     "title": "High, not sodic (10 to 15) %",
+     "title": "High, not sodic (10 to < 15 %)",
      "description": "Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32)",
      "color_hint": "08519C"
     },
     {
      "value": 5,
-     "name": "sodic",
-     "title": "Sodic (above 15) %",
-     "description": "FAO 39 defines sodic soils as ESP above 15",
+     "name": "sodic-or-at-the-limit",
+     "title": "Sodic or at the limit (≥ 15 %)",
+     "description": "FAO 39 defines sodic soils as ESP above 15; this class also holds pixels at exactly 15",
      "color_hint": "D7301F"
     }
    ]

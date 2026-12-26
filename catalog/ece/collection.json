@@ -195,35 +195,35 @@
     {
      "value": 1,
      "name": "non-saline",
-     "title": "Non saline (0 to 2) dS/m",
+     "title": "Non saline (0 to < 2 dS/m)",
      "description": "Salinity effects negligible",
      "color_hint": "EBE8C3"
     },
     {
      "value": 2,
      "name": "slightly-saline",
-     "title": "Slightly saline (2 to 4) dS/m",
+     "title": "Slightly saline (2 to < 4 dS/m)",
      "description": "Yields of sensitive crops may be restricted",
      "color_hint": "FEC44F"
     },
     {
      "value": 3,
      "name": "moderately-saline",
-     "title": "Moderately saline (4 to 8) dS/m",
+     "title": "Moderately saline (4 to < 8 dS/m)",
      "description": "Yields of many crops are restricted",
      "color_hint": "FD8D3C"
     },
     {
      "value": 4,
      "name": "strongly-saline",
-     "title": "Strongly saline (8 to 16) dS/m",
+     "title": "Strongly saline (8 to < 16 dS/m)",
      "description": "Only tolerant crops yield satisfactorily",
      "color_hint": "E31A1C"
     },
     {
      "value": 5,
      "name": "very-strongly-saline",
-     "title": "Very strongly saline (above 16) dS/m",
+     "title": "Very strongly saline (≥ 16 dS/m)",
      "description": "Only a few very tolerant crops yield satisfactorily",
      "color_hint": "800026"
     }
@@ -285,6 +285,12 @@
    "href": "https://doi.org/10.5281/zenodo.16430116",
    "type": "text/html",
    "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://doi.org/10.1016/j.rse.2025.114991",
+   "type": "text/html",
+   "title": "Wang, Dong, Lyu, Gao, Wang and Shi (2025), Remote Sensing of Environment 330, 114991 (related paper; not linked from the Zenodo record)"
   },
   {
    "rel": "related",
@@ -356,8 +362,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50824,
-   "file:checksum": "12205b4f5187c73c255fd88966f07d4643a9a0d77df68eb8e1bcf5a49a5e498adae6"
+   "file:size": 50854,
+   "file:checksum": "1220e8096bf057e63a3e714e1711cb32097f2fd60836eec812087790a410ca6f5f3d"
   },
   "overview": {
    "href": "./overview.tif",
@@ -420,9 +426,9 @@
     "default"
    ],
    "title": "Soil salinity (ECe), 2024, FAO salinity classes",
-   "description": "Soil salinity (ECe) in 2024 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to 2) dS/m #ebe8c3, Slightly saline (2 to 4) dS/m #fec44f, Moderately saline (4 to 8) dS/m #fd8d3c, Strongly saline (8 to 16) dS/m #e31a1c, Very strongly saline (above 16) dS/m #800026. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1912,
-   "file:checksum": "1220cfe0b1e92430279e55142694ee61e324738b1030e8c9ae9a4dee80952893d743"
+   "description": "Soil salinity (ECe) in 2024 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1918,
+   "file:checksum": "122076bde0d97fc32ce7d5d47893e2e0b6455a2f8d9d05515b130e47aedfb6463515"
   },
   "style-1980": {
    "href": "./styles/1980.json",
@@ -431,9 +437,20 @@
     "style"
    ],
    "title": "Soil salinity (ECe), 1980, FAO salinity classes",
-   "description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to 2) dS/m #ebe8c3, Slightly saline (2 to 4) dS/m #fec44f, Moderately saline (4 to 8) dS/m #fd8d3c, Strongly saline (8 to 16) dS/m #e31a1c, Very strongly saline (above 16) dS/m #800026. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1401,
-   "file:checksum": "12207a10cef33371baf72005be5702a764c760b3c9ce32be6bd96293f80e7fe90d13"
+   "description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to < 2 dS/m) #ebe8c3, Slightly saline (2 to < 4 dS/m) #fec44f, Moderately saline (4 to < 8 dS/m) #fd8d3c, Strongly saline (8 to < 16 dS/m) #e31a1c, Very strongly saline (≥ 16 dS/m) #800026. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1407,
+   "file:checksum": "1220498540e31ff77491f7112f3f67cc6a644a3e9186699e517197c1c79cdd05fb2c"
+  },
+  "style-2024-values": {
+   "href": "./styles/2024-values.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Soil salinity (ECe), 2024, values",
+   "description": "Soil salinity (ECe) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerYlOrBr9 ramp from 0 (lightest) to 8 dS/m (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1300,
+   "file:checksum": "12205443470fb894494705c02249232a6da5aaeae149751d22c36d758c5c707db1ea"
   },
   "thumbnail": {
    "href": "./thumbnail.png",

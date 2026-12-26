@@ -59,6 +59,12 @@
    "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
   },
   {
+   "rel": "related",
+   "href": "https://doi.org/10.1016/j.rse.2025.114991",
+   "type": "text/html",
+   "title": "Wang, Dong, Lyu, Gao, Wang and Shi (2025), Remote Sensing of Environment 330, 114991 (related paper; not linked from the Zenodo record)"
+  },
+  {
    "rel": "child",
    "href": "./ece/collection.json",
    "type": "application/json",

@@ -20,6 +20,15 @@ FAO39 = layers.FAO39
 # Where the continuous render's ramp tops out: the upper edge of FAO 39's
 # "moderately saline" class for ECe, and FAO 39's sodic limit for ESP.
 RAMP_MAX = {"ECe": 8, "ESP": 15}
+# A paper by the record's author with a matching title and period (Crossref
+# metadata). The record does not cite it; its relation to this release is
+# unconfirmed.
+PAPER_URL = "https://doi.org/10.1016/j.rse.2025.114991"
+PAPER_CITE = ("Wang, Dong, Lyu, Gao, Wang and Shi (2025), Remote Sensing of Environment "
+              "330, 114991")
+PAPER_TITLE = ("High-resolution global soil salinity and sodicity mapping (1980–2024): "
+               "Box-Cox-based sample optimization, multi-source remote sensing features, "
+               "and uncertainty quantification")
 # A point the recipes read (lon, lat): on land north-east of Lake Urmia, Iran;
 # the lake itself is nodata.
 POINT = (45.6, 38.1)
@@ -126,9 +135,19 @@ def style_description(var, y, newest: bool) -> str:
              "class COG" if newest else "Every zoom draws the 1 km class COG")
     return (f"{short(var.var)} in {y.year} over Esri World Light Gray, in "
             f"{classes_title(var.var)} ({classes_cite(var.var)}): "
-            + ", ".join(f"{layers.class_label(c)} {v['unit']} {c[4]}" for c in v["classes"])
+            + ", ".join(f"{layers.class_label(c, v['unit'])} {c[4]}" for c in v["classes"])
             + f". {zooms} on Source Cooperative, in its embedded colour table. No data is "
             "transparent. Needs maplibre-cog-protocol for cog:// sources.")
+
+
+def values_style_description(var, ramp: str) -> str:
+    v = var.v
+    return (f"{short(var.var)} in {var.newest.year} as values, not classes: the 1 km data "
+            f"COG on Source Cooperative at every zoom, on maplibre-cog-protocol's {ramp} "
+            f"ramp from 0 (lightest) to {ramp_max(var):g} {v['unit']} (darkest); higher "
+            "values take the darkest colour. No data is transparent. Shows the gradients "
+            "inside each class that the class styles hide. Needs maplibre-cog-protocol for "
+            "cog:// sources.")
 
 
 def collection_description(var, up: dict) -> str:
@@ -161,7 +180,7 @@ def class_table(var) -> str:
     v = var.v
     rows = [f"| Class | {var.var} ({v['unit']}) | FAO 39 | Colour |", "|---:|---|---|---|"]
     for i, c in enumerate(v["classes"], 1):
-        rng = f"{c[0]} to {c[1]}" if c[1] is not None else f"above {c[0]}"
+        rng = layers.range_text(c)
         rows.append(f"| {i} {c[2]} | {rng} | {c[3]} | `{c[4]}` |")
     return "\n".join(rows)
 
@@ -313,6 +332,11 @@ def shared_issues(vars_) -> list[str]:
         "- The Zenodo record states no soil depth, no sampling method and no uncertainty, "
         "and links no paper. Treat the values as the authors' model estimates for an "
         "unstated depth.",
+        f"- A paper by the same first author covers the same years: [{PAPER_CITE}]"
+        f"({PAPER_URL}), *{PAPER_TITLE}*. Its title says it quantifies uncertainty, but "
+        "the record does not cite it, publishes no uncertainty layer, and this mirror "
+        "could not read the article to confirm that it describes this exact release or "
+        "to quote its accuracy.",
         f"- The record gives the nodata as \"4.2949673e+09\"; the files declare "
         f"{layers.NODATA} (the uint32 maximum), which this mirror uses.",
         "- Pixels are 30 arc-seconds (0.00833 degrees), \"1 km\" in the record: about "
@@ -345,8 +369,8 @@ def known_issues(var) -> list[str]:
         sodic = s["classes"][-1]
         out.append(
             f"- Almost no pixel reaches FAO 39's sodic limit (ESP above 15): "
-            f"{sodic:,} of {s['valid']:,} valid pixels in {var.newest.year}, maximum "
-            f"{s['maximum']:g} %. The classes therefore split the non-sodic range at FAO "
+            f"{sodic:,} of {s['valid']:,} valid pixels in {var.newest.year} are in class 5, "
+            f"ESP 15 % or more (exactly 15 included); maximum {s['maximum']:g} %. The classes therefore split the non-sodic range at FAO "
             "39's other limits (6, 10) and at 2 (this mirror's split, for legibility).")
     return out
 
@@ -422,7 +446,13 @@ def collection_readme(var, up: dict) -> str:
         "## Classes",
         "",
         f"From [{v['classes_source'].split(';')[0].split(':')[0]}]({v['classes_url']}). "
-        "A value on a class edge belongs to the upper class. The colours are this mirror's.",
+        "Each class is lower bound ≤ value < upper bound, so a value exactly on an edge "
+        "belongs to the upper class: 16.000 dS/m is class 5, 15.999 class 4. FAO's table "
+        "gives the ranges without saying where an edge value falls, except that its top "
+        "class is \"> 16\"; the colours are this mirror's." if var.var == "ECe" else
+        "Each class is lower bound ≤ value < upper bound, so a value exactly on an edge "
+        "belongs to the upper class: ESP 15.000 % is class 5 although FAO 39's sodic "
+        "limit is \"above 15\". The colours are this mirror's.",
         "",
         class_table(var),
         "",
@@ -443,13 +473,8 @@ def collection_readme(var, up: dict) -> str:
         duckdb_recipe(var),
         "```",
         outputs_block(outs.get("duckdb")),
-        f"Read one point (near Lake Urmia, Iran) from the {new.year} map with rasterio:",
-        "",
-        "```python",
-        rasterio_recipe(var),
-        "```",
-        outputs_block(outs.get("rasterio")),
-        "The [agent guide](AGENTS.md) has more recipes.",
+        "The [agent guide](AGENTS.md) reads one point and a three-year series with "
+        "rasterio, and the [catalog agent guide](../AGENTS.md) joins both collections.",
         "",
         "## Fit for use",
         "",
@@ -493,8 +518,7 @@ def collection_agents(var, up: dict) -> str:
     outs = recipe_outputs(var)
     new = var.newest
     classes = "; ".join(
-        f"{i} = {c[2]}" + (f" ({c[0]:g} to {c[1]:g} {v['unit']})" if c[1] is not None
-                           else f" (above {c[0]:g} {v['unit']})")
+        f"{i} = {layers.class_label(c, v['unit'])}"
         for i, c in enumerate(v["classes"], 1))
     issues = known_issues(var)
     return "\n".join([
@@ -513,10 +537,8 @@ def collection_agents(var, up: dict) -> str:
         "",
         recorded_note(outs),
         "",
-        "```sql",
-        duckdb_recipe(var),
-        "```",
-        outputs_block(outs.get("duckdb")),
+        "The collection README lists the items with DuckDB.",
+        "",
         f"One point near Lake Urmia, Iran, in {new.year}:",
         "",
         "```python",
@@ -653,14 +675,14 @@ def root_agents(vars_, up: dict) -> str:
         "- CRS EPSG:4326, 43200 x 21600 pixels of 30 arc-seconds from 180 W, 90 N. Every "
         "year of both collections shares the grid: pixel (row, col) is the same place in "
         "ECe and ESP and in every year. The year and the pixel are the only join keys.",
-        "- `classes.tif` is uint8, 1 to 5 with 0 for nodata; a value on a class edge "
-        "belongs to the upper class.",
+        "- `classes.tif` is uint8, 1 to 5 with 0 for nodata. Each class is lower bound ≤ "
+        "value < upper bound: a value on an edge belongs to the upper class.",
         "",
         "## Both collections at once",
         "",
         f"Join the two item indexes on the year, then read the same window from both "
         f"{year} COGs (58 to 62 E, 43 to 46 N, around the former Aral Sea) and count the pixels that are moderately "
-        "saline (ECe 4 dS/m or more) and above FAO 39's lower ESP limit (6 %):",
+        "saline (ECe 4 dS/m or more) and at or above FAO 39's lower ESP limit (6 %):",
         "",
         "```python",
         join_recipe(vars_),

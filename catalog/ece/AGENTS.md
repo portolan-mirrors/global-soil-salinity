@@ -3,26 +3,13 @@
 Read the [catalog agent guide](../AGENTS.md) first: the value encoding, nodata, grid and layout rules there apply here.
 
 - Collection `ece`: electrical conductivity of the saturated soil extract (ECe), dS/m = value x 0.001. Items `ece-1980` to `ece-2024`; index `https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet`.
-- `classes.tif` values, FAO salinity classes (FAO Soils Bulletin 39, Table 10): 1 = Non saline (0 to 2 dS/m); 2 = Slightly saline (2 to 4 dS/m); 3 = Moderately saline (4 to 8 dS/m); 4 = Strongly saline (8 to 16 dS/m); 5 = Very strongly saline (above 16 dS/m).
+- `classes.tif` values, FAO salinity classes (FAO Soils Bulletin 39, Table 10): 1 = Non saline (0 to < 2 dS/m); 2 = Slightly saline (2 to < 4 dS/m); 3 = Moderately saline (4 to < 8 dS/m); 4 = Strongly saline (8 to < 16 dS/m); 5 = Very strongly saline (≥ 16 dS/m).
 
 ## Recipes
 
 Each output below was recorded by running the recipe against the publication (`tools/doc_outputs.py`).
 
-```sql
-SELECT id, "gss:year" AS year, assets.data.href AS cog
-FROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet')
-ORDER BY year
-LIMIT 3;
-```
-
-Output:
-
-```text
-('ece-1980', 1980, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1980/data.tif')
-('ece-1981', 1981, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1981/data.tif')
-('ece-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1982/data.tif')
-```
+The collection README lists the items with DuckDB.
 
 One point near Lake Urmia, Iran, in 2024:
 

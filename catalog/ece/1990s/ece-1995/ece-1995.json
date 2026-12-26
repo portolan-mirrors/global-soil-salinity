@@ -213,7 +213,7 @@
     "visual"
    ],
    "title": "Soil salinity (ECe), 1995, FAO salinity classes, 1 km (COG)",
-   "description": "uint8, the class of each pixel of the data asset under FAO Soils Bulletin 39, Table 10: 1 to 5 (see classification:classes), 0 for nodata; the class colours are the embedded colour table. Same grid as the data, mode overviews. Made by tools/make_cogs.py; a value on a class edge belongs to the upper class.",
+   "description": "uint8, the class of each pixel of the data asset under FAO Soils Bulletin 39, Table 10: 1 to 5 (see classification:classes), 0 for nodata; the class colours are the embedded colour table. Same grid as the data, mode overviews. Made by tools/make_cogs.py; each class is lower <= value < upper, so a value on an edge belongs to the upper class.",
    "file:size": 14603330,
    "file:checksum": "1220c5d9e76091723c51a68d298c365986cd8ba6a4fa1b6e9548b25fc8804ccef15f",
    "data_type": "uint8",
@@ -223,35 +223,35 @@
     {
      "value": 1,
      "name": "non-saline",
-     "title": "Non saline (0 to 2) dS/m",
+     "title": "Non saline (0 to < 2 dS/m)",
      "description": "Salinity effects negligible",
      "color_hint": "EBE8C3"
     },
     {
      "value": 2,
      "name": "slightly-saline",
-     "title": "Slightly saline (2 to 4) dS/m",
+     "title": "Slightly saline (2 to < 4 dS/m)",
      "description": "Yields of sensitive crops may be restricted",
      "color_hint": "FEC44F"
     },
     {
      "value": 3,
      "name": "moderately-saline",
-     "title": "Moderately saline (4 to 8) dS/m",
+     "title": "Moderately saline (4 to < 8 dS/m)",
      "description": "Yields of many crops are restricted",
      "color_hint": "FD8D3C"
     },
     {
      "value": 4,
      "name": "strongly-saline",
-     "title": "Strongly saline (8 to 16) dS/m",
+     "title": "Strongly saline (8 to < 16 dS/m)",
      "description": "Only tolerant crops yield satisfactorily",
      "color_hint": "E31A1C"
     },
     {
      "value": 5,
      "name": "very-strongly-saline",
-     "title": "Very strongly saline (above 16) dS/m",
+     "title": "Very strongly saline (≥ 16 dS/m)",
      "description": "Only a few very tolerant crops yield satisfactorily",
      "color_hint": "800026"
     }

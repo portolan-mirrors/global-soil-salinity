@@ -194,36 +194,36 @@
     {
      "value": 1,
      "name": "very-low",
-     "title": "Very low (0 to 2) %",
+     "title": "Very low (0 to < 2 %)",
      "description": "Below the lowest FAO 39 limit (this mirror's split)",
      "color_hint": "E2EBF3"
     },
     {
      "value": 2,
      "name": "low",
-     "title": "Low (2 to 6) %",
+     "title": "Low (2 to < 6 %)",
      "description": "Below the lower limit FAO 39 mentions for some soils (6)",
      "color_hint": "9ECAE1"
     },
     {
      "value": 3,
      "name": "moderate",
-     "title": "Moderate (6 to 10) %",
-     "description": "Above FAO 39's lower limit for some soils (6)",
+     "title": "Moderate (6 to < 10 %)",
+     "description": "At or above FAO 39's lower limit for some soils (6)",
      "color_hint": "4292C6"
     },
     {
      "value": 4,
      "name": "high-not-sodic",
-     "title": "High, not sodic (10 to 15) %",
+     "title": "High, not sodic (10 to < 15 %)",
      "description": "Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32)",
      "color_hint": "08519C"
     },
     {
      "value": 5,
-     "name": "sodic",
-     "title": "Sodic (above 15) %",
-     "description": "FAO 39 defines sodic soils as ESP above 15",
+     "name": "sodic-or-at-the-limit",
+     "title": "Sodic or at the limit (≥ 15 %)",
+     "description": "FAO 39 defines sodic soils as ESP above 15; this class also holds pixels at exactly 15",
      "color_hint": "D7301F"
     }
    ]
@@ -284,6 +284,12 @@
    "href": "https://doi.org/10.5281/zenodo.16430116",
    "type": "text/html",
    "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://doi.org/10.1016/j.rse.2025.114991",
+   "type": "text/html",
+   "title": "Wang, Dong, Lyu, Gao, Wang and Shi (2025), Remote Sensing of Environment 330, 114991 (related paper; not linked from the Zenodo record)"
   },
   {
    "rel": "related",
@@ -355,8 +361,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50783,
-   "file:checksum": "12205760a006ae47cfe38a08983d4b0ff7cba69702c693ec1fc79fe741e945f7fc97"
+   "file:size": 50877,
+   "file:checksum": "122029b3fe48f83a0744a5c7acf4b2810d770ac5b042eddbbfc557934d3bd629c343"
   },
   "overview": {
    "href": "./overview.tif",
@@ -419,9 +425,9 @@
     "default"
    ],
    "title": "Soil sodicity (ESP), 2024, sodicity classes",
-   "description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to 2) % #e2ebf3, Low (2 to 6) % #9ecae1, Moderate (6 to 10) % #4292c6, High, not sodic (10 to 15) % #08519c, Sodic (above 15) % #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1866,
-   "file:checksum": "122060d7c365c54d8c0543e342d351119cff703582d33661644b0b41a1eec3a872dc"
+   "description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1888,
+   "file:checksum": "1220c747470274c165c014115d6e5b2ab0ca3d3ff949f3093ff8ffaa9d005e28a76a"
   },
   "style-1980": {
    "href": "./styles/1980.json",
@@ -430,9 +436,20 @@
     "style"
    ],
    "title": "Soil sodicity (ESP), 1980, sodicity classes",
-   "description": "Soil sodicity (ESP) in 1980 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to 2) % #e2ebf3, Low (2 to 6) % #9ecae1, Moderate (6 to 10) % #4292c6, High, not sodic (10 to 15) % #08519c, Sodic (above 15) % #d7301f. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
-   "file:size": 1355,
-   "file:checksum": "1220bb5cd666c852552b7b6ab584d8d60fc826a203ae768e5c8fc3abb154b4635320"
+   "description": "Soil sodicity (ESP) in 1980 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to < 2 %) #e2ebf3, Low (2 to < 6 %) #9ecae1, Moderate (6 to < 10 %) #4292c6, High, not sodic (10 to < 15 %) #08519c, Sodic or at the limit (≥ 15 %) #d7301f. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1377,
+   "file:checksum": "122066f275404443f2ae9cff1319e8580b9ef8fae995bbeb58711d28c55312b60c19"
+  },
+  "style-2024-values": {
+   "href": "./styles/2024-values.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Soil sodicity (ESP), 2024, values",
+   "description": "Soil sodicity (ESP) in 2024 as values, not classes: the 1 km data COG on Source Cooperative at every zoom, on maplibre-cog-protocol's BrewerPuBu9 ramp from 0 (lightest) to 15 % (darkest); higher values take the darkest colour. No data is transparent. Shows the gradients inside each class that the class styles hide. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1295,
+   "file:checksum": "1220c8b6d346e6fb5e541785ce441e2cedda3d0cc97785e56fc48e856bce6ba1b026"
   },
   "thumbnail": {
    "href": "./thumbnail.png",

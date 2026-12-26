@@ -16,6 +16,7 @@ TESTS = [
     "test_links.py",
     "test_publish.py",
     "test_sync.py",
+    "test_classes.py",
     "test_stac_valid.py",
     "test_conformance.py",
     "test_generated.py",

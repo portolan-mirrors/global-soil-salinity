@@ -61,11 +61,13 @@ VARIABLES = {
         "classes": [
             (0, 2, "Very low", "Below the lowest FAO 39 limit (this mirror's split)", "#e2ebf3"),
             (2, 6, "Low", "Below the lower limit FAO 39 mentions for some soils (6)", "#9ecae1"),
-            (6, 10, "Moderate", "Above FAO 39's lower limit for some soils (6)", "#4292c6"),
+            (6, 10, "Moderate", "At or above FAO 39's lower limit for some soils (6)", "#4292c6"),
             (10, 15, "High, not sodic",
              "Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32)",
              "#08519c"),
-            (15, None, "Sodic", "FAO 39 defines sodic soils as ESP above 15", "#d7301f"),
+            (15, None, "Sodic or at the limit",
+             "FAO 39 defines sodic soils as ESP above 15; this class also holds pixels at "
+             "exactly 15", "#d7301f"),
         ],
     },
 }
@@ -95,6 +97,22 @@ def rgb(hexcolour: str) -> list[int]:
     return [int(hexcolour[i:i + 2], 16) for i in (1, 3, 5)]
 
 
-def class_label(c: tuple) -> str:
-    lo, hi, name = c[0], c[1], c[2]
-    return f"{name} ({lo} to {hi})" if hi is not None else f"{name} (above {lo})"
+# Every class is lower <= value < upper: a value on an edge (exactly 16.000
+# dS/m, say) belongs to the upper class. classify() applies this rule and
+# range_text() states it, so the rasters and every legend agree.
+def classify(raw, var: str):
+    """Class numbers 1..n of an array of valid stored integers."""
+    import numpy as np
+    edges = np.array(edges_raw(var), dtype=np.uint32)
+    return (np.searchsorted(edges, raw, side="right") + 1).astype(np.uint8)
+
+
+def range_text(c: tuple, unit: str = "") -> str:
+    """The class range with its bounds explicit, e.g. '2 to < 4 dS/m', '>= 16 dS/m'."""
+    lo, hi = c[0], c[1]
+    u = f" {unit}" if unit else ""
+    return f"{lo:g} to < {hi:g}{u}" if hi is not None else f"≥ {lo:g}{u}"
+
+
+def class_label(c: tuple, unit: str = "") -> str:
+    return f"{c[2]} ({range_text(c, unit)})"

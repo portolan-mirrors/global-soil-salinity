@@ -14,21 +14,21 @@ This collection has 45 items, one per year, in 5 decade subcatalogs. Each item h
 
 ## Classes
 
-From [FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), chapter 4](https://www.fao.org/4/x5871e/x5871e05.htm). A value on a class edge belongs to the upper class. The colours are this mirror's.
+Each class is lower bound ≤ value < upper bound, so a value exactly on an edge belongs to the upper class: ESP 15.000 % is class 5 although FAO 39's sodic limit is "above 15". The colours are this mirror's.
 
 | Class | ESP (%) | FAO 39 | Colour |
 |---:|---|---|---|
-| 1 Very low | 0 to 2 | Below the lowest FAO 39 limit (this mirror's split) | `#e2ebf3` |
-| 2 Low | 2 to 6 | Below the lower limit FAO 39 mentions for some soils (6) | `#9ecae1` |
-| 3 Moderate | 6 to 10 | Above FAO 39's lower limit for some soils (6) | `#4292c6` |
-| 4 High, not sodic | 10 to 15 | Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32) | `#08519c` |
-| 5 Sodic | above 15 | FAO 39 defines sodic soils as ESP above 15 | `#d7301f` |
+| 1 Very low | 0 to < 2 | Below the lowest FAO 39 limit (this mirror's split) | `#e2ebf3` |
+| 2 Low | 2 to < 6 | Below the lower limit FAO 39 mentions for some soils (6) | `#9ecae1` |
+| 3 Moderate | 6 to < 10 | At or above FAO 39's lower limit for some soils (6) | `#4292c6` |
+| 4 High, not sodic | 10 to < 15 | Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32) | `#08519c` |
+| 5 Sodic or at the limit | ≥ 15 | FAO 39 defines sodic soils as ESP above 15; this class also holds pixels at exactly 15 | `#d7301f` |
 
 ## What the maps hold
 
 Measured by `tools/make_cogs.py` over every valid pixel (202,239,814 in 2024, 21.674 % of the grid). Each year is measured over its own mask, which is not the same in every year (see Known issues). Values in %; class columns are shares of valid pixels.
 
-| Year | Mean | Median | 99th pct | Max | Very low | Low | Moderate | High, not sodic | Sodic |
+| Year | Mean | Median | 99th pct | Max | Very low | Low | Moderate | High, not sodic | Sodic or at the limit |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1980 | 1.995 | 1.479 | 9.634 | 23.601 | 70.1 % | 22.8 % | 6.3 % | 0.8 % | 0.004 % |
 | 1981 | 1.959 | 1.476 | 9.384 | 35.416 | 70.4 % | 23.0 % | 6.0 % | 0.6 % | 0.004 % |
@@ -95,25 +95,7 @@ Output:
 ('esp-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1982/data.tif')
 ```
 
-Read one point (near Lake Urmia, Iran) from the 2024 map with rasterio:
-
-```python
-import rasterio
-
-url = "https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/data.tif"
-with rasterio.open(url) as src:
-    raw = next(src.sample([(45.6, 38.1)]))[0]
-    scale, nodata = src.scales[0], src.nodata
-print(None if raw == nodata else round(raw * scale, 3), "%")
-```
-
-Output:
-
-```text
-2.108 %
-```
-
-The [agent guide](AGENTS.md) has more recipes.
+The [agent guide](AGENTS.md) reads one point and a three-year series with rasterio, and the [catalog agent guide](../AGENTS.md) joins both collections.
 
 ## Fit for use
 
@@ -123,7 +105,7 @@ The [agent guide](AGENTS.md) has more recipes.
 ## Known issues
 
 - The soil sodicity series has steps: the mean or the 99th percentile changes by more than five times its median year-on-year change in 2000, 2021 (measured; the record gives no cause). Treat a difference across these years as possibly a change of method or input, not only of soil.
-- Almost no pixel reaches FAO 39's sodic limit (ESP above 15): 9,687 of 202,239,814 valid pixels in 2024, maximum 24.584 %. The classes therefore split the non-sodic range at FAO 39's other limits (6, 10) and at 2 (this mirror's split, for legibility).
+- Almost no pixel reaches FAO 39's sodic limit (ESP above 15): 9,687 of 202,239,814 valid pixels in 2024 are in class 5, ESP 15 % or more (exactly 15 included); maximum 24.584 %. The classes therefore split the non-sodic range at FAO 39's other limits (6, 10) and at 2 (this mirror's split, for legibility).
 - The [catalog README](../README.md#known-issues) lists the issues of the record and the grid that both collections share: no stated depth or uncertainty, coverage that differs by year, and pixel size.
 
 ## Source and licence

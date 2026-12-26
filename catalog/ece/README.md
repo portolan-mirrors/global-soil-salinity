@@ -14,15 +14,15 @@ This collection has 45 items, one per year, in 5 decade subcatalogs. Each item h
 
 ## Classes
 
-From [FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), Table 10, "Soil salinity classes and crop growth"](https://www.fao.org/4/x5871e/x5871e04.htm). A value on a class edge belongs to the upper class. The colours are this mirror's.
+From [FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), Table 10, "Soil salinity classes and crop growth"](https://www.fao.org/4/x5871e/x5871e04.htm). Each class is lower bound ≤ value < upper bound, so a value exactly on an edge belongs to the upper class: 16.000 dS/m is class 5, 15.999 class 4. FAO's table gives the ranges without saying where an edge value falls, except that its top class is "> 16"; the colours are this mirror's.
 
 | Class | ECe (dS/m) | FAO 39 | Colour |
 |---:|---|---|---|
-| 1 Non saline | 0 to 2 | Salinity effects negligible | `#ebe8c3` |
-| 2 Slightly saline | 2 to 4 | Yields of sensitive crops may be restricted | `#fec44f` |
-| 3 Moderately saline | 4 to 8 | Yields of many crops are restricted | `#fd8d3c` |
-| 4 Strongly saline | 8 to 16 | Only tolerant crops yield satisfactorily | `#e31a1c` |
-| 5 Very strongly saline | above 16 | Only a few very tolerant crops yield satisfactorily | `#800026` |
+| 1 Non saline | 0 to < 2 | Salinity effects negligible | `#ebe8c3` |
+| 2 Slightly saline | 2 to < 4 | Yields of sensitive crops may be restricted | `#fec44f` |
+| 3 Moderately saline | 4 to < 8 | Yields of many crops are restricted | `#fd8d3c` |
+| 4 Strongly saline | 8 to < 16 | Only tolerant crops yield satisfactorily | `#e31a1c` |
+| 5 Very strongly saline | ≥ 16 | Only a few very tolerant crops yield satisfactorily | `#800026` |
 
 ## What the maps hold
 
@@ -95,25 +95,7 @@ Output:
 ('ece-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1982/data.tif')
 ```
 
-Read one point (near Lake Urmia, Iran) from the 2024 map with rasterio:
-
-```python
-import rasterio
-
-url = "https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/2020s/ece-2024/data.tif"
-with rasterio.open(url) as src:
-    raw = next(src.sample([(45.6, 38.1)]))[0]
-    scale, nodata = src.scales[0], src.nodata
-print(None if raw == nodata else round(raw * scale, 3), "dS/m")
-```
-
-Output:
-
-```text
-5.294 dS/m
-```
-
-The [agent guide](AGENTS.md) has more recipes.
+The [agent guide](AGENTS.md) reads one point and a three-year series with rasterio, and the [catalog agent guide](../AGENTS.md) joins both collections.
 
 ## Fit for use
 

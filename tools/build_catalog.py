@@ -147,6 +147,11 @@ def cite_link(up: dict) -> dict:
             "title": f"Dataset DOI {up['doi']} (version {up['version']})"}
 
 
+def paper_link() -> dict:
+    return {"rel": "related", "href": docs.PAPER_URL, "type": "text/html",
+            "title": f"{docs.PAPER_CITE} (related paper; not linked from the Zenodo record)"}
+
+
 def utc(ts: str) -> str:
     """Zenodo's '2025-07-26T06:21:37.452512+00:00' as RFC 3339 UTC seconds."""
     return ts[:19] + "Z"
@@ -325,7 +330,7 @@ def class_entries(var: str) -> list[dict]:
     out = []
     for i, c in enumerate(layers.VARIABLES[var]["classes"], 1):
         out.append({"value": i, "name": c[2].lower().replace(" ", "-").replace(",", ""),
-                    "title": layers.class_label(c) + f" {layers.VARIABLES[var]['unit']}",
+                    "title": layers.class_label(c, layers.VARIABLES[var]["unit"]),
                     "description": c[3],
                     "color_hint": c[4].lstrip("#").upper()})
     return out
@@ -385,7 +390,8 @@ def classes_asset(y: Year) -> dict:
             f"{docs.classes_cite(y.var)}: 1 to {len(y.v['classes'])} (see "
             "classification:classes), 0 for nodata; the class colours are the embedded "
             "colour table. Same grid as the data, mode overviews. Made by "
-            "tools/make_cogs.py; a value on a class edge belongs to the upper class."),
+            "tools/make_cogs.py; each class is lower <= value < upper, so a value on an edge "
+            "belongs to the upper class."),
         "file:size": c["size"],
         "file:checksum": sha256_multihash(c["sha256"]),
         "data_type": "uint8",
@@ -498,6 +504,30 @@ def style_for(var: Variable, y: Year) -> dict:
     }
 
 
+# maplibre-cog-protocol ramps for the value styles (it applies the band
+# scale, so the range is in the variable's unit).
+VALUE_RAMP = {"ECe": "BrewerYlOrBr9", "ESP": "BrewerPuBu9"}
+
+
+def values_style(var: Variable) -> dict:
+    """The newest year's values on a continuous ramp, from the data COG."""
+    y = var.newest
+    vmax = docs.ramp_max(var)
+    url = f"cog://{PUBLIC}/{y.dir}/data.tif#color:{VALUE_RAMP[var.var]},0,{vmax:g},c"
+    return {
+        "version": 8,
+        "name": f"{docs.short(var.var)}, {y.year}, values",
+        "metadata": {"portolan:description": docs.values_style_description(
+            var, VALUE_RAMP[var.var])},
+        "sources": {"basemap": BASEMAP,
+                    "values": {"type": "raster", "tileSize": 256, "url": url,
+                               "attribution": docs.attribution()}},
+        "layers": [{"id": "basemap", "type": "raster", "source": "basemap"},
+                   {"id": "values", "type": "raster", "source": "values",
+                    "paint": {"raster-resampling": "nearest", "raster-opacity": 0.9}}],
+    }
+
+
 def overview_asset(var: Variable) -> dict:
     ov = var.ov
     a, b, c, d, e, f = ov["transform"]
@@ -549,6 +579,13 @@ def collection_for(var: Variable, up: dict) -> dict:
             "description": style_for(var, y)["metadata"]["portolan:description"],
             **(file_meta(p) if p.exists() else {}),
         }
+    p = cdir / "styles" / f"{var.newest.year}-values.json"
+    vs = values_style(var)
+    assets[f"style-{var.newest.year}-values"] = {
+        "href": f"./styles/{p.name}", "type": STYLE, "roles": ["style"],
+        "title": vs["name"], "description": vs["metadata"]["portolan:description"],
+        **(file_meta(p) if p.exists() else {}),
+    }
     thumb = cdir / "thumbnail.png"
     if thumb.exists() and var.ov:
         assets["thumbnail"] = {
@@ -623,6 +660,7 @@ def collection_for(var: Variable, up: dict) -> dict:
             *license_links(up),
             via_link(up),
             cite_link(up),
+            paper_link(),
             {"rel": "related", "href": v["classes_url"], "type": "text/html",
              "title": f"Class source: {v['classes_source'].split(';')[0].split(':')[0]}"},
             *[{"rel": "child", "href": f"./{d}/catalog.json", "type": "application/json",
@@ -682,6 +720,7 @@ def root_catalog(vars_: list[Variable], up: dict) -> dict:
             *license_links(up),
             via_link(up),
             cite_link(up),
+            paper_link(),
             *[{"rel": "child", "href": f"./{v.id}/collection.json", "type": "application/json",
                "title": docs.collection_title(v)} for v in vars_],
             *nav_links("catalog.json"),
@@ -742,7 +781,8 @@ def prune(vars_: list[Variable]) -> None:
     keep_dirs = {CATALOG / y.dir for v in vars_ for y in v.years}
     keep_dec = {CATALOG / v.id / d for v in vars_ for d in v.decades}
     for v in vars_:
-        keep_styles = {f"{v.oldest.year}.json", f"{v.newest.year}.json"}
+        keep_styles = {f"{v.oldest.year}.json", f"{v.newest.year}.json",
+                       f"{v.newest.year}-values.json"}
         for style in sorted((CATALOG / v.id / "styles").glob("*.json")):
             if style.name not in keep_styles:
                 style.unlink()
@@ -769,6 +809,7 @@ def build(data: Path | None, partial: bool = False) -> list[Variable]:
         cdir = CATALOG / var.id
         for y in (var.newest, var.oldest):
             dump(cdir / "styles" / f"{y.year}.json", style_for(var, y))
+        dump(cdir / "styles" / f"{var.newest.year}-values.json", values_style(var))
         items = []
         for decade, years in var.decades.items():
             ddir = cdir / decade
