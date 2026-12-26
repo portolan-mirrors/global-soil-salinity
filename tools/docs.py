@@ -20,8 +20,8 @@ FAO39 = layers.FAO39
 # Where the continuous render's ramp tops out: the upper edge of FAO 39's
 # "moderately saline" class for ECe, and FAO 39's sodic limit for ESP.
 RAMP_MAX = {"ECe": 8, "ESP": 15}
-# A point the recipes read: near Lake Urmia, Iran (37.8 N, 45.3 E), where the
-# maps hold saline soil.
+# A point the recipes read (lon, lat): on land north-east of Lake Urmia, Iran;
+# the lake itself is nodata.
 POINT = (45.6, 38.1)
 
 
