@@ -226,14 +226,14 @@ def join_recipe(vars_) -> str:
     """Both collections at once: the item indexes joined on the year, then the
     two COGs read over the same window (they share the grid)."""
     year = min(v.newest.year for v in vars_)
+    by_id = {v.id: v for v in vars_}
     w, s_, e, n = BOX
     return (
         "import duckdb, numpy as np, rasterio\n"
         "from rasterio.windows import from_bounds\n\n"
-        f"base = \"{PUBLIC}\"\n"
-        "(ece, esp), = duckdb.sql(f\"\"\"SELECT a.assets.data.href, b.assets.data.href\n"
-        "    FROM read_parquet('{base}/ece/items.parquet') a\n"
-        "    JOIN read_parquet('{base}/esp/items.parquet') b USING (\"gss:year\")\n"
+        "(ece, esp), = duckdb.sql(\"\"\"SELECT a.assets.data.href, b.assets.data.href\n"
+        f"    FROM read_parquet('{items_url(by_id['ece'])}') a\n"
+        f"    JOIN read_parquet('{items_url(by_id['esp'])}') b USING (\"gss:year\")\n"
         f"    WHERE \"gss:year\" = {year}\"\"\").fetchall()\n"
         "arrays = []\n"
         "for href in (ece, esp):\n"
@@ -368,8 +368,10 @@ def fit_for_use(var) -> list[str]:
     v = var.v
     return [
         f"- Fit for: comparing {v['name']} between regions at a global or national scale, "
-        f"and screening where crops may be limited, read through the classes above (FAO 39 "
-        "states the crop effect of each).",
+        "and screening where crops may be limited, read through the classes above " + (
+            "(FAO 39 Table 10 states the crop effect of each)." if var.var == "ECe" else
+            "(FAO 39 gives the limits 6, 10 and 15 and reports sensitive crops seriously "
+            "affected above about 10; the split at 2 is this mirror's)."),
         "- Not fit for: decisions about one field or farm (a pixel is about 1 km, and the "
         "values are model estimates with no stated depth or uncertainty); reading a "
         "change between two years as a soil trend without checking the steps and the "

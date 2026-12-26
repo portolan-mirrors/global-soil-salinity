@@ -29,10 +29,9 @@ Join the two item indexes on the year, then read the same window from both 2024 
 import duckdb, numpy as np, rasterio
 from rasterio.windows import from_bounds
 
-base = "https://data.source.coop/portolan-mirrors/global-soil-salinity"
-(ece, esp), = duckdb.sql(f"""SELECT a.assets.data.href, b.assets.data.href
-    FROM read_parquet('{base}/ece/items.parquet') a
-    JOIN read_parquet('{base}/esp/items.parquet') b USING ("gss:year")
+(ece, esp), = duckdb.sql("""SELECT a.assets.data.href, b.assets.data.href
+    FROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet') a
+    JOIN read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/items.parquet') b USING ("gss:year")
     WHERE "gss:year" = 2024""").fetchall()
 arrays = []
 for href in (ece, esp):

@@ -103,7 +103,7 @@ The [agent guide](AGENTS.md) has more recipes.
 
 ## Fit for use
 
-- Fit for: comparing soil salinity between regions at a global or national scale, and screening where crops may be limited, read through the classes above (FAO 39 states the crop effect of each).
+- Fit for: comparing soil salinity between regions at a global or national scale, and screening where crops may be limited, read through the classes above (FAO 39 Table 10 states the crop effect of each).
 - Not fit for: decisions about one field or farm (a pixel is about 1 km, and the values are model estimates with no stated depth or uncertainty); reading a change between two years as a soil trend without checking the steps and the coverage below.
 
 ## Known issues
