@@ -1,0 +1,116 @@
+{
+ "_root": {
+  "join": {
+   "code": "import duckdb, numpy as np, rasterio\nfrom rasterio.windows import from_bounds\n\n(ece, esp), = duckdb.sql(\"\"\"SELECT a.assets.data.href, b.assets.data.href\n    FROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet') a\n    JOIN read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/items.parquet') b USING (\"gss:year\")\n    WHERE \"gss:year\" = 2024\"\"\").fetchall()\narrays = []\nfor href in (ece, esp):\n    with rasterio.open(href) as src:\n        win = from_bounds(58.0, 43.0, 62.0, 46.0, src.transform)\n        raw = src.read(1, window=win)\n        arrays.append(np.ma.masked_equal(raw, src.nodata) * src.scales[0])\nece_v, esp_v = arrays\nboth = ~(ece_v.mask | esp_v.mask)\nprint(\"valid pixels:\", int(both.sum()))\nprint(\"ECe >= 4 dS/m:\", round(float((ece_v.data[both] >= 4).mean()), 3))\nprint(\"ESP >= 6 %:\", round(float((esp_v.data[both] >= 6).mean()), 3))\nprint(\"both:\", round(float(((ece_v.data >= 4) & (esp_v.data >= 6))[both].mean()), 3))",
+   "inputs": [
+    [
+     "ece",
+     2024,
+     "fe804453b17e9a946c533c7be7d7586d8ec9b2e0a2ec4e1ed8c5ff927a28804f"
+    ],
+    [
+     "esp",
+     2024,
+     "02a2df9fd52a9ff944444b2b24ca7e254e832a5087d7a46d04f5fe515f2dde0c"
+    ]
+   ],
+   "output": "valid pixels: 169179\nECe >= 4 dS/m: 0.382\nESP >= 6 %: 0.305\nboth: 0.116"
+  }
+ },
+ "ece": {
+  "duckdb": {
+   "code": "SELECT id, \"gss:year\" AS year, assets.data.href AS cog\nFROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet')\nORDER BY year\nLIMIT 3;",
+   "inputs": [
+    [
+     "ece-1980",
+     "ece/1980s/ece-1980"
+    ],
+    [
+     "ece-1981",
+     "ece/1980s/ece-1981"
+    ],
+    [
+     "ece-1982",
+     "ece/1980s/ece-1982"
+    ]
+   ],
+   "output": "('ece-1980', 1980, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1980/data.tif')\n('ece-1981', 1981, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1981/data.tif')\n('ece-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1982/data.tif')"
+  },
+  "rasterio": {
+   "code": "import rasterio\n\nurl = \"https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/2020s/ece-2024/data.tif\"\nwith rasterio.open(url) as src:\n    raw = next(src.sample([(45.6, 38.1)]))[0]\n    scale, nodata = src.scales[0], src.nodata\nprint(None if raw == nodata else round(raw * scale, 3), \"dS/m\")",
+   "inputs": [
+    [
+     2024,
+     "fe804453b17e9a946c533c7be7d7586d8ec9b2e0a2ec4e1ed8c5ff927a28804f"
+    ]
+   ],
+   "output": "5.294 dS/m"
+  },
+  "series": {
+   "code": "import duckdb, rasterio\n\nrows = duckdb.sql(\"\"\"SELECT \"gss:year\", assets.data.href\n    FROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet') ORDER BY 1\"\"\").fetchall()\nfor year, href in rows[-3:]:\n    with rasterio.open(href) as src:\n        raw = next(src.sample([(45.6, 38.1)]))[0]\n        print(year, None if raw == src.nodata else round(raw * src.scales[0], 3))",
+   "inputs": [
+    [
+     2022,
+     "940ea5995e1bbe69e95a54992b4f7824fb3606bc793ff62736583ac8eb4bd1d2"
+    ],
+    [
+     2023,
+     "1d1422625588c5dc5eae02091e3abb4731910ea072b6d91b5e86b0198104cc44"
+    ],
+    [
+     2024,
+     "fe804453b17e9a946c533c7be7d7586d8ec9b2e0a2ec4e1ed8c5ff927a28804f"
+    ]
+   ],
+   "output": "2022 2.39\n2023 5.342\n2024 5.294"
+  }
+ },
+ "esp": {
+  "duckdb": {
+   "code": "SELECT id, \"gss:year\" AS year, assets.data.href AS cog\nFROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/items.parquet')\nORDER BY year\nLIMIT 3;",
+   "inputs": [
+    [
+     "esp-1980",
+     "esp/1980s/esp-1980"
+    ],
+    [
+     "esp-1981",
+     "esp/1980s/esp-1981"
+    ],
+    [
+     "esp-1982",
+     "esp/1980s/esp-1982"
+    ]
+   ],
+   "output": "('esp-1980', 1980, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1980/data.tif')\n('esp-1981', 1981, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1981/data.tif')\n('esp-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1982/data.tif')"
+  },
+  "rasterio": {
+   "code": "import rasterio\n\nurl = \"https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/data.tif\"\nwith rasterio.open(url) as src:\n    raw = next(src.sample([(45.6, 38.1)]))[0]\n    scale, nodata = src.scales[0], src.nodata\nprint(None if raw == nodata else round(raw * scale, 3), \"%\")",
+   "inputs": [
+    [
+     2024,
+     "02a2df9fd52a9ff944444b2b24ca7e254e832a5087d7a46d04f5fe515f2dde0c"
+    ]
+   ],
+   "output": "2.108 %"
+  },
+  "series": {
+   "code": "import duckdb, rasterio\n\nrows = duckdb.sql(\"\"\"SELECT \"gss:year\", assets.data.href\n    FROM read_parquet('https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/items.parquet') ORDER BY 1\"\"\").fetchall()\nfor year, href in rows[-3:]:\n    with rasterio.open(href) as src:\n        raw = next(src.sample([(45.6, 38.1)]))[0]\n        print(year, None if raw == src.nodata else round(raw * src.scales[0], 3))",
+   "inputs": [
+    [
+     2022,
+     "b19685bbe0214b4a1dc03ab1baed47964abed20c7487ad769378c7026d635064"
+    ],
+    [
+     2023,
+     "9e96d2677ff33b68c9d912a1947aca3d7637b83eb8019aa233923467f9cdab5b"
+    ],
+    [
+     2024,
+     "02a2df9fd52a9ff944444b2b24ca7e254e832a5087d7a46d04f5fe515f2dde0c"
+    ]
+   ],
+   "output": "2022 4.171\n2023 2.038\n2024 2.108"
+  }
+ }
+}

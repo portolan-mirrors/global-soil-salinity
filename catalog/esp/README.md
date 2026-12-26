@@ -87,6 +87,14 @@ ORDER BY year
 LIMIT 3;
 ```
 
+Output:
+
+```text
+('esp-1980', 1980, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1980/data.tif')
+('esp-1981', 1981, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1981/data.tif')
+('esp-1982', 1982, 'https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/1980s/esp-1982/data.tif')
+```
+
 Read one point (near Lake Urmia, Iran) from the 2024 map with rasterio:
 
 ```python
@@ -94,9 +102,15 @@ import rasterio
 
 url = "https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/2020s/esp-2024/data.tif"
 with rasterio.open(url) as src:
-    raw = next(src.sample([(45.3, 37.8)]))[0]
+    raw = next(src.sample([(45.6, 38.1)]))[0]
     scale, nodata = src.scales[0], src.nodata
 print(None if raw == nodata else round(raw * scale, 3), "%")
+```
+
+Output:
+
+```text
+2.108 %
 ```
 
 The [agent guide](AGENTS.md) has more recipes.

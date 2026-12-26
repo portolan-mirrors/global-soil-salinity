@@ -22,7 +22,7 @@ FAO39 = layers.FAO39
 RAMP_MAX = {"ECe": 8, "ESP": 15}
 # A point the recipes read: near Lake Urmia, Iran (37.8 N, 45.3 E), where the
 # maps hold saline soil.
-POINT = (45.3, 37.8)
+POINT = (45.6, 38.1)
 
 
 def short(var: str) -> str:
@@ -218,8 +218,8 @@ def series_recipe(var) -> str:
 
 RECIPES = {"duckdb": duckdb_recipe, "rasterio": rasterio_recipe, "series": series_recipe}
 
-# Around Lake Urmia, Iran: west, south, east, north (degrees).
-BOX = (44.0, 36.5, 47.0, 39.0)
+# Around the former Aral Sea (Kazakhstan, Uzbekistan): west, south, east, north.
+BOX = (58.0, 43.0, 62.0, 46.0)
 
 
 def join_recipe(vars_) -> str:
@@ -659,7 +659,7 @@ def root_agents(vars_, up: dict) -> str:
         "## Both collections at once",
         "",
         f"Join the two item indexes on the year, then read the same window from both "
-        f"{year} COGs (around Lake Urmia, Iran) and count the pixels that are moderately "
+        f"{year} COGs (58 to 62 E, 43 to 46 N, around the former Aral Sea) and count the pixels that are moderately "
         "saline (ECe 4 dS/m or more) and above FAO 39's lower ESP limit (6 %):",
         "",
         "```python",

@@ -23,7 +23,7 @@ Root: `https://data.source.coop/portolan-mirrors/global-soil-salinity/catalog.js
 
 ## Both collections at once
 
-Join the two item indexes on the year, then read the same window from both 2024 COGs (around Lake Urmia, Iran) and count the pixels that are moderately saline (ECe 4 dS/m or more) and above FAO 39's lower ESP limit (6 %):
+Join the two item indexes on the year, then read the same window from both 2024 COGs (58 to 62 E, 43 to 46 N, around the former Aral Sea) and count the pixels that are moderately saline (ECe 4 dS/m or more) and above FAO 39's lower ESP limit (6 %):
 
 ```python
 import duckdb, numpy as np, rasterio
@@ -36,7 +36,7 @@ from rasterio.windows import from_bounds
 arrays = []
 for href in (ece, esp):
     with rasterio.open(href) as src:
-        win = from_bounds(44.0, 36.5, 47.0, 39.0, src.transform)
+        win = from_bounds(58.0, 43.0, 62.0, 46.0, src.transform)
         raw = src.read(1, window=win)
         arrays.append(np.ma.masked_equal(raw, src.nodata) * src.scales[0])
 ece_v, esp_v = arrays
@@ -45,6 +45,15 @@ print("valid pixels:", int(both.sum()))
 print("ECe >= 4 dS/m:", round(float((ece_v.data[both] >= 4).mean()), 3))
 print("ESP >= 6 %:", round(float((esp_v.data[both] >= 6).mean()), 3))
 print("both:", round(float(((ece_v.data >= 4) & (esp_v.data >= 6))[both].mean()), 3))
+```
+
+Output:
+
+```text
+valid pixels: 169179
+ECe >= 4 dS/m: 0.382
+ESP >= 6 %: 0.305
+both: 0.116
 ```
 
 ## Quirks
