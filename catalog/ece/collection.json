@@ -188,7 +188,7 @@
    "roles": [
     "visual"
    ],
-   "title": "Fao salinity classes, 1 km (COG)",
+   "title": "FAO salinity classes, 1 km (COG)",
    "data_type": "uint8",
    "nodata": 0,
    "classification:classes": [
@@ -356,8 +356,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50820,
-   "file:checksum": "12204a5e8bc3616bf9cff101c26919bdaa53b1c60f058880639506df191471819130"
+   "file:size": 50824,
+   "file:checksum": "12205b4f5187c73c255fd88966f07d4643a9a0d77df68eb8e1bcf5a49a5e498adae6"
   },
   "overview": {
    "href": "./overview.tif",

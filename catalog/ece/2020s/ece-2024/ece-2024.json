@@ -47,7 +47,7 @@
  },
  "properties": {
   "title": "Soil salinity (ECe), 2024",
-  "description": "Electrical conductivity of the saturated soil extract (ece) for 2024, 1 km, from Zenodo record 16430116 (version 2.0). Over the 202,239,814 valid pixels: mean 1.5434 dS/m, median 1.083, 99th percentile 6.614, maximum 21.157.",
+  "description": "Electrical conductivity of the saturated soil extract (ECe) for 2024, 1 km, from Zenodo record 16430116 (version 2.0). Over the 202,239,814 valid pixels: mean 1.5434 dS/m, median 1.083, 99th percentile 6.614, maximum 21.157.",
   "datetime": null,
   "start_datetime": "2024-01-01T00:00:00Z",
   "end_datetime": "2024-12-31T23:59:59Z",
@@ -190,7 +190,7 @@
    "bands": [
     {
      "name": "ece",
-     "description": "Electrical conductivity of the saturated soil extract (ece), stored as an integer: value x 0.001 = dS/m",
+     "description": "Electrical conductivity of the saturated soil extract (ECe), stored as an integer: value x 0.001 = dS/m",
      "data_type": "uint32",
      "nodata": 4294967295,
      "unit": "dS/m",

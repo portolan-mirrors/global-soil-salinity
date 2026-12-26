@@ -47,7 +47,7 @@
  },
  "properties": {
   "title": "Soil sodicity (ESP), 1991",
-  "description": "Exchangeable sodium percentage (esp) for 1991, 1 km, from Zenodo record 16430116 (version 2.0). Over the 197,636,429 valid pixels: mean 2.0482 %, median 1.536, 99th percentile 9.14, maximum 26.722.",
+  "description": "Exchangeable sodium percentage (ESP) for 1991, 1 km, from Zenodo record 16430116 (version 2.0). Over the 197,636,429 valid pixels: mean 2.0482 %, median 1.536, 99th percentile 9.14, maximum 26.722.",
   "datetime": null,
   "start_datetime": "1991-01-01T00:00:00Z",
   "end_datetime": "1991-12-31T23:59:59Z",
@@ -190,7 +190,7 @@
    "bands": [
     {
      "name": "esp",
-     "description": "Exchangeable sodium percentage (esp), stored as an integer: value x 0.001 = %",
+     "description": "Exchangeable sodium percentage (ESP), stored as an integer: value x 0.001 = %",
      "data_type": "uint32",
      "nodata": 4294967295,
      "unit": "%",

@@ -6,8 +6,8 @@ A [Portolan](https://www.portolan-sdi.org/) mirror of Tiantian Wang's global map
 
 | Collection | Items | What it holds |
 |---|---:|---|
-| [Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)](./ece/collection.json) | 45 | Electrical conductivity of the saturated soil extract (ece), dS/m, 1980 to 2024; classes: FAO salinity classes |
-| [Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)](./esp/collection.json) | 45 | Exchangeable sodium percentage (esp), %, 1980 to 2024; classes: sodicity classes |
+| [Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)](./ece/collection.json) | 45 | Electrical conductivity of the saturated soil extract (ECe), dS/m, 1980 to 2024; classes: FAO salinity classes |
+| [Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)](./esp/collection.json) | 45 | Exchangeable sodium percentage (ESP), %, 1980 to 2024; classes: sodicity classes |
 
 Zenodo's GeoTIFFs are striped, not cloud-optimized, so this mirror hosts lossless COG copies (same uint32 values), adds the scale (0.001) and nodata to the band metadata, and adds a class COG per year for the map: FAO salinity classes for ECe ([FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e00.htm), Table 10) and sodicity classes from the same bulletin's limits for ESP. Each collection README lists the classes and per-year statistics; the [agent guide](AGENTS.md) has recipes and quirks.
 

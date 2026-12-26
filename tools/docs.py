@@ -29,6 +29,39 @@ def short(var: str) -> str:
     return {"ECe": "Soil salinity (ECe)", "ESP": "Soil sodicity (ESP)"}[var]
 
 
+def cap(s: str) -> str:
+    """Uppercase the first character only (str.capitalize lowercases ECe, FAO)."""
+    return s[:1].upper() + s[1:]
+
+
+def coverage(var) -> list[tuple[int, int, float]]:
+    """Runs of consecutive years with the same northern limit of valid
+    pixels: (first year, last year, latitude of the first valid row)."""
+    runs = []
+    for y in var.years:
+        lat = round(90 - y.st["stats"]["window"][0] / 120, 2)
+        if runs and runs[-1][2] == lat and runs[-1][1] == y.year - 1:
+            runs[-1] = (runs[-1][0], y.year, lat)
+        else:
+            runs.append((y.year, y.year, lat))
+    return runs
+
+
+def steps(var, factor: float = 5.0) -> list[int]:
+    """Years whose mean or 99th percentile moves by more than ``factor`` times
+    the median year-on-year move of that statistic: breaks in the series."""
+    import statistics
+    out = set()
+    for get in (lambda st: st["mean"], lambda st: st["percentiles"]["p99"]):
+        vals = [get(y.st["stats"]) for y in var.years]
+        diffs = [abs(b - a) for a, b in zip(vals, vals[1:])]
+        if not diffs:
+            continue
+        med = statistics.median(diffs)
+        out |= {var.years[i + 1].year for i, d in enumerate(diffs) if med and d > factor * med}
+    return sorted(out)
+
+
 def classes_title(var: str) -> str:
     return {"ECe": "FAO salinity classes", "ESP": "sodicity classes"}[var]
 
@@ -230,6 +263,22 @@ def known_issues(var) -> list[str]:
         "0.93 km at the equator, narrower east-west toward the poles. Class shares in the "
         "collection README are shares of pixels, not of area.",
     ]
+    valid = [y.st["stats"]["valid"] for y in var.years]
+    runs = "; ".join(f"{a}-{b}: {lat:g} N" if a != b else f"{a}: {lat:g} N"
+                     for a, b, lat in coverage(var))
+    out.append(
+        f"- Coverage differs by year: the valid pixels per year range from {min(valid):,} to "
+        f"{max(valid):,}, and the northernmost valid row is at {runs}. Yearly statistics and "
+        "class shares are over each year's own mask: compare years only over pixels "
+        "valid in both.")
+    jumps = steps(var)
+    if jumps:
+        out.append(
+            "- The series has steps: the mean or the 99th percentile changes by more than "
+            "five times its median year-on-year change in "
+            f"{', '.join(map(str, jumps))} (measured; the record gives no cause). Treat a "
+            "difference across these years as possibly a change of method or input, not "
+            "only of soil.")
     if var.var == "ESP":
         s = var.newest.st["stats"]
         sodic = s["classes"][-1]
@@ -245,7 +294,6 @@ def collection_readme(var, up: dict) -> str:
     v = var.v
     rel = f"{var.id}/collection.json"
     n, new = var.newest.st["stats"], var.newest
-    out = var.oldest.st["stats"]
     outs = recipe_outputs(var)
     parts = [
         f"# {collection_title(var)}",
@@ -280,14 +328,11 @@ def collection_readme(var, up: dict) -> str:
         "## What the maps hold",
         "",
         f"Measured by `tools/make_cogs.py` over every valid pixel ({n['valid']:,} in "
-        f"{new.year}, {n['valid_percent']} % of the grid; the land mask varies slightly "
-        f"by year). Values in {v['unit']}; class columns "
-        "are shares of valid pixels.",
+        f"{new.year}, {n['valid_percent']} % of the grid). Each year is measured over its "
+        f"own mask, which is not the same in every year (see Known issues). Values in "
+        f"{v['unit']}; class columns are shares of valid pixels.",
         "",
         year_table(var),
-        "",
-        f"From {var.oldest.year} to {new.year} the mean goes from {out['mean']:.3f} to "
-        f"{n['mean']:.3f} {v['unit']}.",
         "",
         "## Read it",
         "",
@@ -433,7 +478,7 @@ def root_readme(vars_, up: dict) -> str:
     rows = ["| Collection | Items | What it holds |", "|---|---:|---|"]
     for v in vars_:
         rows.append(f"| [{collection_title(v)}](./{v.id}/collection.json) | "
-                    f"{len(v.years)} | {v.v['quantity'].capitalize()}, {v.v['unit']}, "
+                    f"{len(v.years)} | {cap(v.v['quantity'])}, {v.v['unit']}, "
                     f"{v.oldest.year} to {v.newest.year}; classes: "
                     f"{classes_title(v.var)} |")
     return "\n".join([

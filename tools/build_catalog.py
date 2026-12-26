@@ -358,7 +358,7 @@ def data_asset(y: Year) -> dict:
         "raster:sampling": "area",
         "bands": [{
             "name": y.v["band"],
-            "description": (f"{y.v['quantity'].capitalize()}, stored as an integer: "
+            "description": (f"{docs.cap(y.v['quantity'])}, stored as an integer: "
                             f"value x {layers.SCALE:g} = {y.v['unit']}"),
             "data_type": "uint32",
             "nodata": layers.NODATA,
@@ -417,7 +417,7 @@ def item_for(y: Year, var: Variable, up: dict) -> dict:
     props = {
         "title": y.title,
         "description": (
-            f"{y.v['quantity'].capitalize()} for {y.year}, 1 km, from Zenodo record "
+            f"{docs.cap(y.v['quantity'])} for {y.year}, 1 km, from Zenodo record "
             f"{y.record} (version {y.st['record_facts']['version']}). Over the {st['valid']:,} valid "
             f"pixels: mean {st['mean']:g} {y.v['unit']}, median "
             f"{st['percentiles']['p50']:g}, 99th percentile {st['percentiles']['p99']:g}, "
@@ -607,7 +607,7 @@ def collection_for(var: Variable, up: dict) -> dict:
                                 "nodata": layers.NODATA, "unit": v["unit"],
                                 "raster:scale": layers.SCALE, "raster:offset": 0}]},
             "classes": {"type": COG, "roles": ["visual"],
-                        "title": f"{docs.classes_title(var.var).capitalize()}, 1 km (COG)",
+                        "title": f"{docs.cap(docs.classes_title(var.var))}, 1 km (COG)",
                         "data_type": "uint8", "nodata": 0,
                         "classification:classes": class_entries(var.var)},
             "source": {"type": GEOTIFF, "roles": ["source"],

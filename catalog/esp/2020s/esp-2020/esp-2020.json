@@ -47,7 +47,7 @@
  },
  "properties": {
   "title": "Soil sodicity (ESP), 2020",
-  "description": "Exchangeable sodium percentage (esp) for 2020, 1 km, from Zenodo record 16430116 (version 2.0). Over the 202,329,513 valid pixels: mean 1.7142 %, median 1.308, 99th percentile 9.029, maximum 25.314.",
+  "description": "Exchangeable sodium percentage (ESP) for 2020, 1 km, from Zenodo record 16430116 (version 2.0). Over the 202,329,513 valid pixels: mean 1.7142 %, median 1.308, 99th percentile 9.029, maximum 25.314.",
   "datetime": null,
   "start_datetime": "2020-01-01T00:00:00Z",
   "end_datetime": "2020-12-31T23:59:59Z",
@@ -190,7 +190,7 @@
    "bands": [
     {
      "name": "esp",
-     "description": "Exchangeable sodium percentage (esp), stored as an integer: value x 0.001 = %",
+     "description": "Exchangeable sodium percentage (ESP), stored as an integer: value x 0.001 = %",
      "data_type": "uint32",
      "nodata": 4294967295,
      "unit": "%",

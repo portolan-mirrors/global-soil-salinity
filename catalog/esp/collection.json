@@ -356,8 +356,8 @@
    ],
    "title": "Item index (stac-geoparquet)",
    "description": "Every item of this collection, one row per year.",
-   "file:size": 50780,
-   "file:checksum": "12206c9dd437e0eaa7d91ade67060e9b5b4fe825acb96b06cbd29e6ec1b6cdfbf109"
+   "file:size": 50783,
+   "file:checksum": "12205760a006ae47cfe38a08983d4b0ff7cba69702c693ec1fc79fe741e945f7fc97"
   },
   "overview": {
    "href": "./overview.tif",

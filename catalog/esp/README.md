@@ -24,7 +24,7 @@ From [FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), chapter 4](https://
 
 ## What the maps hold
 
-Measured by `tools/make_cogs.py` over every valid pixel (202,239,814 in 2024, 21.674 % of the grid; the land mask varies slightly by year). Values in %; class columns are shares of valid pixels.
+Measured by `tools/make_cogs.py` over every valid pixel (202,239,814 in 2024, 21.674 % of the grid). Each year is measured over its own mask, which is not the same in every year (see Known issues). Values in %; class columns are shares of valid pixels.
 
 | Year | Mean | Median | 99th pct | Max | Very low | Low | Moderate | High, not sodic | Sodic |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -74,8 +74,6 @@ Measured by `tools/make_cogs.py` over every valid pixel (202,239,814 in 2024, 21
 | 2023 | 2.082 | 1.553 | 8.826 | 24.566 | 67.0 % | 26.9 % | 5.7 % | 0.4 % | 0.012 % |
 | 2024 | 1.985 | 1.543 | 8.409 | 24.584 | 68.1 % | 26.8 % | 4.8 % | 0.2 % | 0.005 % |
 
-From 1980 to 2024 the mean goes from 1.995 to 1.985 %.
-
 ## Read it
 
 List the items with DuckDB (the item index has one row per year):
@@ -106,6 +104,8 @@ The [agent guide](AGENTS.md) has more recipes and the quirks.
 - The Zenodo record states no soil depth, no sampling method and no uncertainty, and links no paper. Treat the values as the authors' model estimates for an unstated depth.
 - The record gives the nodata as "4.2949673e+09"; the files declare 4294967295 (the uint32 maximum), which this mirror uses.
 - Pixels are 30 arc-seconds (0.00833 degrees), "1 km" in the record: about 0.93 km at the equator, narrower east-west toward the poles. Class shares in the collection README are shares of pixels, not of area.
+- Coverage differs by year: the valid pixels per year range from 195,651,917 to 202,608,543, and the northernmost valid row is at 1980-1991: 80 N; 1992: 83.62 N; 1993-2020: 83.58 N; 2021-2024: 83.62 N. Yearly statistics and class shares are over each year's own mask: compare years only over pixels valid in both.
+- The series has steps: the mean or the 99th percentile changes by more than five times its median year-on-year change in 2000, 2021 (measured; the record gives no cause). Treat a difference across these years as possibly a change of method or input, not only of soil.
 - Almost no pixel reaches FAO 39's sodic limit (ESP above 15): 9,687 of 202,239,814 valid pixels in 2024, maximum 24.584 %. The classes therefore split the non-sodic range at FAO 39's other limits (6, 10) and at 2 (this mirror's split, for legibility).
 
 ## Source and licence
