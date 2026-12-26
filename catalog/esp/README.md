@@ -4,6 +4,8 @@
 
 Yearly global maps of soil sodicity: the exchangeable sodium percentage (ESP), in %, at 1 km, for 1980 to 2024. Made by Tiantian Wang (Institute of Geographic Sciences and Natural Resources Research) and published as [Zenodo record 16430116](https://zenodo.org/records/16430116), version 2.0 of 2025-07-26. The record: "We provide high-resolution (1 km × 1 km) global maps of soil salinity and sodicity from 1980 to 2024 in GeoTIFF file format in WGS84 for each year."
 
+Why it matters, in [FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e05.htm): "As the proportion of exchangeable sodium increases, the soil tends to become more dispersed which results in the breakdown of soil aggregates and lowers the permeability of the soil to air and water." In 2024, 5.0 % of the mapped pixels are moderate or higher (class 3 and above), against 7.1 % in 1980, over each year's own mask (see Known issues).
+
 This collection has 45 items, one per year, in 5 decade subcatalogs. Each item has three assets:
 
 - `data`: a lossless COG copy of the upstream GeoTIFF. uint32 values; multiply by 0.001 for % (the record: "the scale factor for ECe and ESP maps is 0.001"). 4294967295 is nodata. The scale, unit and nodata are in the file and in `bands`.
@@ -97,21 +99,22 @@ with rasterio.open(url) as src:
 print(None if raw == nodata else round(raw * scale, 3), "%")
 ```
 
-The [agent guide](AGENTS.md) has more recipes and the quirks.
+The [agent guide](AGENTS.md) has more recipes.
+
+## Fit for use
+
+- Fit for: comparing soil sodicity between regions at a global or national scale, and screening where crops may be limited, read through the classes above (FAO 39 states the crop effect of each).
+- Not fit for: decisions about one field or farm (a pixel is about 1 km, and the values are model estimates with no stated depth or uncertainty); reading a change between two years as a soil trend without checking the steps and the coverage below.
 
 ## Known issues
 
-- The Zenodo record states no soil depth, no sampling method and no uncertainty, and links no paper. Treat the values as the authors' model estimates for an unstated depth.
-- The record gives the nodata as "4.2949673e+09"; the files declare 4294967295 (the uint32 maximum), which this mirror uses.
-- Pixels are 30 arc-seconds (0.00833 degrees), "1 km" in the record: about 0.93 km at the equator, narrower east-west toward the poles. Class shares in the collection README are shares of pixels, not of area.
-- Coverage differs by year: the valid pixels per year range from 195,651,917 to 202,608,543, and the northernmost valid row is at 1980-1991: 80 N; 1992: 83.62 N; 1993-2020: 83.58 N; 2021-2024: 83.62 N. Yearly statistics and class shares are over each year's own mask: compare years only over pixels valid in both.
-- The series has steps: the mean or the 99th percentile changes by more than five times its median year-on-year change in 2000, 2021 (measured; the record gives no cause). Treat a difference across these years as possibly a change of method or input, not only of soil.
+- The soil sodicity series has steps: the mean or the 99th percentile changes by more than five times its median year-on-year change in 2000, 2021 (measured; the record gives no cause). Treat a difference across these years as possibly a change of method or input, not only of soil.
 - Almost no pixel reaches FAO 39's sodic limit (ESP above 15): 9,687 of 202,239,814 valid pixels in 2024, maximum 24.584 %. The classes therefore split the non-sodic range at FAO 39's other limits (6, 10) and at 2 (this mirror's split, for legibility).
+- The [catalog README](../README.md#known-issues) lists the issues of the record and the grid that both collections share: no stated depth or uncertainty, coverage that differs by year, and pixel size.
 
 ## Source and licence
 
-- Source: [Zenodo record 16430116](https://zenodo.org/records/16430116) (DOI [10.5281/zenodo.16430116](https://doi.org/10.5281/zenodo.16430116)), licence cc-by-4.0.
-- Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite the record: Wang, Tiantian (2025). *Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization* (Version 2.0). Zenodo. https://doi.org/10.5281/zenodo.16430116
+- Source: [Zenodo record 16430116](https://zenodo.org/records/16430116) (DOI [10.5281/zenodo.16430116](https://doi.org/10.5281/zenodo.16430116)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite the record: Wang, Tiantian (2025). *Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization* (Version 2.0). Zenodo. https://doi.org/10.5281/zenodo.16430116
 - Mirror: [global-soil-salinity](https://github.com/portolan-mirrors/global-soil-salinity), tracking issue [portolan-data#68](https://github.com/portolan-sdi/portolan-data/issues/68). Contact: nissim@radiant.earth.
 
 ## Provenance

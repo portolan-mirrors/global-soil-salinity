@@ -11,6 +11,16 @@ A [Portolan](https://www.portolan-sdi.org/) mirror of Tiantian Wang's global map
 
 Zenodo's GeoTIFFs are striped, not cloud-optimized, so this mirror hosts lossless COG copies (same uint32 values), adds the scale (0.001) and nodata to the band metadata, and adds a class COG per year for the map: FAO salinity classes for ECe ([FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e00.htm), Table 10) and sodicity classes from the same bulletin's limits for ESP. Each collection README lists the classes and per-year statistics; the [agent guide](AGENTS.md) has recipes and quirks.
 
+## Known issues
+
+These hold for both collections; each collection README adds its own.
+
+- The Zenodo record states no soil depth, no sampling method and no uncertainty, and links no paper. Treat the values as the authors' model estimates for an unstated depth.
+- The record gives the nodata as "4.2949673e+09"; the files declare 4294967295 (the uint32 maximum), which this mirror uses.
+- Pixels are 30 arc-seconds (0.00833 degrees), "1 km" in the record: about 0.93 km at the equator, narrower east-west toward the poles. Class shares in the collection READMEs are shares of pixels, not of area.
+- Coverage differs by year (the same in both collections): 195,651,917 to 202,608,543 valid pixels a year, and the northernmost valid row is at 1980-1991: 80 N; 1992: 83.62 N; 1993-2020: 83.58 N; 2021-2024: 83.62 N. Yearly statistics and class shares are over each year's own mask: compare years only over pixels valid in both.
+- Zenodo's `source` files are striped (no tiles, no overviews), and Zenodo throttles heavy readers: read the COGs on Source Cooperative.
+
 ## Source and licence
 
 - Data: [Zenodo record 16430116](https://zenodo.org/records/16430116), DOI [10.5281/zenodo.16430116](https://doi.org/10.5281/zenodo.16430116), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite: Wang, Tiantian (2025). *Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization* (Version 2.0). Zenodo. https://doi.org/10.5281/zenodo.16430116

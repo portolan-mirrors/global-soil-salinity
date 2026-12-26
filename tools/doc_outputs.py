@@ -38,7 +38,12 @@ def py(code: str) -> str:
 def main() -> int:
     up = json.loads((ROOT / "state" / "upstream.json").read_text())
     out = {}
-    for var in build_catalog.load(up):
+    vars_ = build_catalog.load(up)
+    code = docs.join_recipe(vars_)
+    out["_root"] = {"join": {"code": code, "inputs": docs.join_inputs(vars_),
+                             "output": py(code)}}
+    print("_root", out["_root"]["join"]["output"])
+    for var in vars_:
         out[var.id] = {}
         for name, recipe in docs.RECIPES.items():
             code = recipe(var)

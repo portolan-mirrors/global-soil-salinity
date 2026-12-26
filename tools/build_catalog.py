@@ -570,9 +570,10 @@ def collection_for(var: Variable, up: dict) -> dict:
         "id": var.id,
         "title": docs.collection_title(var),
         "description": docs.collection_description(var, up),
-        "keywords": ["soil", v["name"], var.var, v["quantity"].split(" (")[0],
-                     "salt-affected soils", "land degradation", "agriculture", "1 km",
-                     "global", "time series", *up.get("keywords", [])],
+        "keywords": list(dict.fromkeys([
+            "soil", v["name"], var.var, v["quantity"].split(" (")[0],
+            "salt-affected soils", "land degradation", "agriculture", "1 km",
+            "global", "time series", *up.get("keywords", [])])),
         "license": "CC-BY-4.0",
         "providers": [
             {"name": f"{first['name']} ({first.get('affiliation', 'author')})",

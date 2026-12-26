@@ -218,6 +218,54 @@ def series_recipe(var) -> str:
 
 RECIPES = {"duckdb": duckdb_recipe, "rasterio": rasterio_recipe, "series": series_recipe}
 
+# Around Lake Urmia, Iran: west, south, east, north (degrees).
+BOX = (44.0, 36.5, 47.0, 39.0)
+
+
+def join_recipe(vars_) -> str:
+    """Both collections at once: the item indexes joined on the year, then the
+    two COGs read over the same window (they share the grid)."""
+    year = min(v.newest.year for v in vars_)
+    w, s_, e, n = BOX
+    return (
+        "import duckdb, numpy as np, rasterio\n"
+        "from rasterio.windows import from_bounds\n\n"
+        f"base = \"{PUBLIC}\"\n"
+        "(ece, esp), = duckdb.sql(f\"\"\"SELECT a.assets.data.href, b.assets.data.href\n"
+        "    FROM read_parquet('{base}/ece/items.parquet') a\n"
+        "    JOIN read_parquet('{base}/esp/items.parquet') b USING (\"gss:year\")\n"
+        f"    WHERE \"gss:year\" = {year}\"\"\").fetchall()\n"
+        "arrays = []\n"
+        "for href in (ece, esp):\n"
+        "    with rasterio.open(href) as src:\n"
+        f"        win = from_bounds({w}, {s_}, {e}, {n}, src.transform)\n"
+        "        raw = src.read(1, window=win)\n"
+        "        arrays.append(np.ma.masked_equal(raw, src.nodata) * src.scales[0])\n"
+        "ece_v, esp_v = arrays\n"
+        "both = ~(ece_v.mask | esp_v.mask)\n"
+        "print(\"valid pixels:\", int(both.sum()))\n"
+        "print(\"ECe >= 4 dS/m:\", round(float((ece_v.data[both] >= 4).mean()), 3))\n"
+        "print(\"ESP >= 6 %:\", round(float((esp_v.data[both] >= 6).mean()), 3))\n"
+        "print(\"both:\", round(float(((ece_v.data >= 4) & (esp_v.data >= 6))[both].mean()), 3))")
+
+
+def join_inputs(vars_) -> list:
+    year = min(v.newest.year for v in vars_)
+    return [[v.id, y.year, y.st["data"]["sha256"]] for v in vars_ for y in v.years
+            if y.year == year]
+
+
+def join_output(vars_) -> str | None:
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parent.parent / "state" / "doc_outputs.json"
+    if not p.exists():
+        return None
+    rec = json.loads(p.read_text()).get("_root", {}).get("join")
+    if rec and rec.get("code") == join_recipe(vars_) and rec.get("inputs") == join_inputs(vars_):
+        return rec["output"]
+    return None
+
 
 def recipe_outputs(var) -> dict:
     """What each recipe printed when tools/doc_outputs.py ran it against the
@@ -252,8 +300,16 @@ def outputs_block(text: str | None) -> str:
 
 # ---------------------------------------------------------------- docs
 
-def known_issues(var) -> list[str]:
-    out = [
+def shared_issues(vars_) -> list[str]:
+    """Quirks of the record and the grid, common to both collections."""
+    var = vars_[0]
+    valid = [y.st["stats"]["valid"] for y in var.years]
+    same = all([y.st["stats"]["window"] for y in v.years] == [y.st["stats"]["window"]
+               for y in var.years] and [y.st["stats"]["valid"] for y in v.years] == valid
+               for v in vars_)
+    runs = "; ".join(f"{a}-{b}: {lat:g} N" if a != b else f"{a}: {lat:g} N"
+                     for a, b, lat in coverage(var))
+    return [
         "- The Zenodo record states no soil depth, no sampling method and no uncertainty, "
         "and links no paper. Treat the values as the authors' model estimates for an "
         "unstated depth.",
@@ -261,24 +317,29 @@ def known_issues(var) -> list[str]:
         f"{layers.NODATA} (the uint32 maximum), which this mirror uses.",
         "- Pixels are 30 arc-seconds (0.00833 degrees), \"1 km\" in the record: about "
         "0.93 km at the equator, narrower east-west toward the poles. Class shares in the "
-        "collection README are shares of pixels, not of area.",
+        "collection READMEs are shares of pixels, not of area.",
+        f"- Coverage differs by year"
+        f"{' (the same in both collections)' if same else f' (figures for {var.id})'}: "
+        f"{min(valid):,} to "
+        f"{max(valid):,} valid pixels a year, and the northernmost valid row is at {runs}. "
+        "Yearly statistics and class shares are over each year's own mask: compare years "
+        "only over pixels valid in both.",
+        "- Zenodo's `source` files are striped (no tiles, no overviews), and Zenodo "
+        "throttles heavy readers: read the COGs on Source Cooperative.",
     ]
-    valid = [y.st["stats"]["valid"] for y in var.years]
-    runs = "; ".join(f"{a}-{b}: {lat:g} N" if a != b else f"{a}: {lat:g} N"
-                     for a, b, lat in coverage(var))
-    out.append(
-        f"- Coverage differs by year: the valid pixels per year range from {min(valid):,} to "
-        f"{max(valid):,}, and the northernmost valid row is at {runs}. Yearly statistics and "
-        "class shares are over each year's own mask: compare years only over pixels "
-        "valid in both.")
+
+
+def known_issues(var) -> list[str]:
+    """Quirks of one collection (the shared ones are in shared_issues)."""
+    out = []
     jumps = steps(var)
     if jumps:
         out.append(
-            "- The series has steps: the mean or the 99th percentile changes by more than "
-            "five times its median year-on-year change in "
-            f"{', '.join(map(str, jumps))} (measured; the record gives no cause). Treat a "
-            "difference across these years as possibly a change of method or input, not "
-            "only of soil.")
+            f"- The {short(var.var).split(' (')[0].lower()} series has steps: the mean or "
+            "the 99th percentile changes by more than five times its median year-on-year "
+            f"change in {', '.join(map(str, jumps))} (measured; the record gives no cause). "
+            "Treat a difference across these years as possibly a change of method or input, "
+            "not only of soil.")
     if var.var == "ESP":
         s = var.newest.st["stats"]
         sodic = s["classes"][-1]
@@ -288,6 +349,41 @@ def known_issues(var) -> list[str]:
             f"{s['maximum']:g} %. The classes therefore split the non-sodic range at FAO "
             "39's other limits (6, 10) and at 2 (this mirror's split, for legibility).")
     return out
+
+
+def narrative(var) -> str:
+    """Where the map stands, measured: the share of pixels in class 3 or above in
+    the first and the newest year."""
+    v = var.v
+    name = v["classes"][2][2].lower()
+    def share(y):
+        c = y.st["stats"]["classes"]
+        return 100 * sum(c[2:]) / y.st["stats"]["valid"]
+    return (f"In {var.newest.year}, {share(var.newest):.1f} % of the mapped pixels are "
+            f"{name} or higher (class 3 and above), against {share(var.oldest):.1f} % in "
+            f"{var.oldest.year}, over each year's own mask (see Known issues).")
+
+
+def fit_for_use(var) -> list[str]:
+    v = var.v
+    return [
+        f"- Fit for: comparing {v['name']} between regions at a global or national scale, "
+        f"and screening where crops may be limited, read through the classes above (FAO 39 "
+        "states the crop effect of each).",
+        "- Not fit for: decisions about one field or farm (a pixel is about 1 km, and the "
+        "values are model estimates with no stated depth or uncertainty); reading a "
+        "change between two years as a soil trend without checking the steps and the "
+        "coverage below.",
+    ]
+
+
+def recorded_note(outs: dict) -> str:
+    """A line saying the outputs were recorded, only when they were."""
+    if not outs:
+        return ("No output is quoted yet: `tools/doc_outputs.py` records them against the "
+                "publication.")
+    return ("Each output below was recorded by running the recipe against the "
+            "publication (`tools/doc_outputs.py`).")
 
 
 def collection_readme(var, up: dict) -> str:
@@ -305,6 +401,9 @@ def collection_readme(var, up: dict) -> str:
         "Geographic Sciences and Natural Resources Research) and published as "
         f"{record_link(up)}, version {up['version']} of {up['publication_date']}. The record: "
         + record_quote(up),
+        "",
+        f"Why it matters, in [FAO Soils Bulletin 39]({v['classes_url']}): \"{v['why'].rstrip('.')}.\" "
+        + narrative(var),
         "",
         f"This collection has {len(var.years)} items, one per year, in "
         f"{len(var.decades)} decade subcatalogs. Each item has three assets:",
@@ -348,18 +447,24 @@ def collection_readme(var, up: dict) -> str:
         rasterio_recipe(var),
         "```",
         outputs_block(outs.get("rasterio")),
-        "The [agent guide](AGENTS.md) has more recipes and the quirks.",
+        "The [agent guide](AGENTS.md) has more recipes.",
+        "",
+        "## Fit for use",
+        "",
+        *fit_for_use(var),
         "",
         "## Known issues",
         "",
         *known_issues(var),
+        "- The [catalog README](../README.md#known-issues) lists the issues of the record "
+        "and the grid that both collections share: no stated depth or uncertainty, "
+        "coverage that differs by year, and pixel size.",
         "",
         "## Source and licence",
         "",
         f"- Source: {record_link(up)} (DOI [{up['doi']}](https://doi.org/{up['doi']})), "
-        f"licence {up['license']}.",
-        "- Licence: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite the "
-        "record: " + citation_text(up),
+        "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite the record: "
+        + citation_text(up),
         f"- Mirror: [{SLUG}]({REPO}), tracking issue "
         f"[portolan-data#68]({ISSUE}). Contact: nissim@radiant.earth.",
         "",
@@ -385,61 +490,45 @@ def collection_agents(var, up: dict) -> str:
     v = var.v
     outs = recipe_outputs(var)
     new = var.newest
-    parts = [
+    classes = "; ".join(
+        f"{i} = {c[2]}" + (f" ({c[0]:g} to {c[1]:g} {v['unit']})" if c[1] is not None
+                           else f" (above {c[0]:g} {v['unit']})")
+        for i, c in enumerate(v["classes"], 1))
+    issues = known_issues(var)
+    return "\n".join([
         f"# Agent guide: {collection_title(var)}",
         "",
-        "Every claim here is quoted from the Zenodo record or FAO Soils Bulletin 39, or "
-        "measured from the data by `tools/make_cogs.py`.",
+        "Read the [catalog agent guide](../AGENTS.md) first: the value encoding, nodata, "
+        "grid and layout rules there apply here.",
         "",
-        "## Layout",
-        "",
-        f"- Collection `{var.id}`, items `{var.id}-<year>` for {var.oldest.year} to "
-        f"{var.newest.year}, under decade subcatalogs: "
-        f"`{var.id}/<decade>/{var.id}-<year>/` (for example `{new.dir}/`).",
-        f"- Item index: `{items_url(var)}` (stac-geoparquet, one row per year; "
-        "`gss:year` is the year, `assets.data.href` the COG).",
-        "- Per item: `data.tif` (the values), `classes.tif` (the classes), and `source` "
-        "(Zenodo's file).",
-        "",
-        "## Values",
-        "",
-        f"- `data.tif` is uint32. {v['unit']} = value x {layers.SCALE:g}. GDAL and rasterio "
-        "read the scale (`src.scales[0]`), the offset (0) and the unit from the file; most "
-        "readers do not apply them for you.",
-        f"- Nodata is {layers.NODATA} (`src.nodata`). Mask it before any arithmetic: "
-        f"{layers.NODATA} x {layers.SCALE:g} is a plausible-looking 4,294,967 {v['unit']}.",
-        "- The `bands[0].statistics` in the items are of the stored integers, not of "
-        f"{v['unit']}.",
-        "- CRS EPSG:4326, 43200 x 21600 pixels of 30 arc-seconds from 180 W, 90 N. All "
-        "years share the grid, so pixel (row, col) is the same place in every year.",
-        f"- `classes.tif`: 1 to {len(v['classes'])} as in the collection README, 0 for "
-        "nodata. A value on an edge belongs to the upper class.",
+        f"- Collection `{var.id}`: {v['quantity']}, {v['unit']} = value x "
+        f"{layers.SCALE:g}. Items `{var.id}-{var.oldest.year}` to `{var.id}-{new.year}`; "
+        f"index `{items_url(var)}`.",
+        f"- `classes.tif` values, {classes_title(var.var)} ({classes_cite(var.var)}): "
+        f"{classes}.",
         "",
         "## Recipes",
         "",
-        "Every recipe below was run against the publication.",
+        recorded_note(outs),
         "",
         "```sql",
         duckdb_recipe(var),
         "```",
         outputs_block(outs.get("duckdb")),
+        f"One point near Lake Urmia, Iran, in {new.year}:",
+        "",
         "```python",
         rasterio_recipe(var),
         "```",
         outputs_block(outs.get("rasterio")),
-        "The last three years at the same point:",
+        "The last three years at the same point, through the item index:",
         "",
         "```python",
         series_recipe(var),
         "```",
         outputs_block(outs.get("series")),
-        "## Quirks",
-        "",
-        *known_issues(var),
-        "- Read the COGs on Source Cooperative, not Zenodo's `source` files: those are "
-        "striped (no tiles, no overviews), and Zenodo throttles heavy readers.",
-    ]
-    return "\n".join(parts)
+        *(["## Quirks", "", *issues, ""] if issues else []),
+    ])
 
 
 def decade_readme(var, decade: str, years, up: dict) -> str:
@@ -504,6 +593,12 @@ def root_readme(vars_, up: dict) -> str:
         "bulletin's limits for ESP. Each collection README lists the classes and "
         "per-year statistics; the [agent guide](AGENTS.md) has recipes and quirks.",
         "",
+        "## Known issues",
+        "",
+        "These hold for both collections; each collection README adds its own.",
+        "",
+        *shared_issues(vars_),
+        "",
         "## Source and licence",
         "",
         f"- Data: {record_link(up)}, DOI [{up['doi']}](https://doi.org/{up['doi']}), "
@@ -521,26 +616,55 @@ def root_readme(vars_, up: dict) -> str:
 
 
 def root_agents(vars_, up: dict) -> str:
+    join = join_output(vars_)
+    year = min(v.newest.year for v in vars_)
     return "\n".join([
         f"# Agent guide: {root_title(vars_)}",
         "",
-        "Every claim here is quoted from the Zenodo record or measured from the data.",
+        "Every claim here is quoted from the Zenodo record or measured from the data. This "
+        "guide holds the rules for both collections; each collection guide adds its units, "
+        "classes, quirks and recipes.",
         "",
         f"Root: `{PUBLIC}/catalog.json`. Collections:",
         "",
-        *[f"- `{v.id}`: {v.v['quantity']}, {v.v['unit']}, items `{v.id}-<year>` "
-          f"({v.oldest.year} to {v.newest.year}); index `{items_url(v)}`; guide "
+        *[f"- `{v.id}`: {v.v['quantity']}, {v.v['unit']}; guide "
           f"[{v.id}/AGENTS.md](./{v.id}/AGENTS.md)." for v in vars_],
         "",
-        "## What to know first",
+        "## Layout",
         "",
-        f"- The COGs are uint32: multiply by {layers.SCALE:g} (dS/m for ECe, % for ESP), and "
-        f"mask {layers.NODATA} first.",
-        "- Both collections share one grid (EPSG:4326, 30 arc-seconds), so ECe and ESP of "
-        "the same year align pixel for pixel; there are no join keys beyond the year and "
-        "the pixel.",
-        "- Item ids are `<collection>-<year>`; item JSON lives under decade subcatalogs. Use "
-        "the `items.parquet` index rather than walking the tree.",
-        "- Read the COGs on Source Cooperative. Zenodo's originals (`source` assets) are "
-        "striped and Zenodo throttles heavy readers.",
+        "- Items are `<collection>-<year>` under decade subcatalogs, "
+        "`<collection>/<decade>/<collection>-<year>/` (for example `ece/2020s/ece-2024/`).",
+        "- Each collection has an item index, `<collection>/items.parquet` "
+        "(stac-geoparquet, one row per year; `gss:year` is the year, `assets.data.href` "
+        "the COG). Use it rather than walking the tree.",
+        "- Per item: `data.tif` (the values), `classes.tif` (the classes) and `source` "
+        "(Zenodo's file).",
+        "",
+        "## Values and grid",
+        "",
+        f"- `data.tif` is uint32: multiply by {layers.SCALE:g}. GDAL and rasterio read the "
+        "scale (`src.scales[0]`), the offset (0) and the unit from the file; most readers "
+        "do not apply them for you.",
+        f"- Nodata is {layers.NODATA} (`src.nodata`). Mask it before any arithmetic: "
+        f"{layers.NODATA} x {layers.SCALE:g} is a plausible-looking 4,294,967.",
+        "- The `bands[0].statistics` in the items are of the stored integers.",
+        "- CRS EPSG:4326, 43200 x 21600 pixels of 30 arc-seconds from 180 W, 90 N. Every "
+        "year of both collections shares the grid: pixel (row, col) is the same place in "
+        "ECe and ESP and in every year. The year and the pixel are the only join keys.",
+        "- `classes.tif` is uint8, 1 to 5 with 0 for nodata; a value on a class edge "
+        "belongs to the upper class.",
+        "",
+        "## Both collections at once",
+        "",
+        f"Join the two item indexes on the year, then read the same window from both "
+        f"{year} COGs (around Lake Urmia, Iran) and count the pixels that are moderately "
+        "saline (ECe 4 dS/m or more) and above FAO 39's lower ESP limit (6 %):",
+        "",
+        "```python",
+        join_recipe(vars_),
+        "```",
+        outputs_block(join) if join else "",
+        "## Quirks",
+        "",
+        *shared_issues(vars_),
     ])

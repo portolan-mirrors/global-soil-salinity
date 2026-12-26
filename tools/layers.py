@@ -28,6 +28,10 @@ VARIABLES = {
         "classes_source": ("FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), "
                            "Table 10, \"Soil salinity classes and crop growth\""),
         "classes_url": FAO39_SALINE,
+        # Why the quantity matters, quoted from FAO Soils Bulletin 39.
+        "why": ("Excess soil salinity causes poor and spotty stands of crops, uneven and "
+                "stunted growth and poor yields, the extent depending on the degree of "
+                "salinity."),
         "classes": [
             # (lower, upper, name, FAO's effect on crops, colour)
             (0, 2, "Non saline", "Salinity effects negligible", "#ebe8c3"),
@@ -51,6 +55,9 @@ VARIABLES = {
                            "(Table 32). The 2 % split is this mirror's, for legibility: the "
                            "maps hold almost no ESP above 15"),
         "classes_url": FAO39_SODIC,
+        "why": ("As the proportion of exchangeable sodium increases, the soil tends to "
+                "become more dispersed which results in the breakdown of soil aggregates "
+                "and lowers the permeability of the soil to air and water"),
         "classes": [
             (0, 2, "Very low", "Below the lowest FAO 39 limit (this mirror's split)", "#e2ebf3"),
             (2, 6, "Low", "Below the lower limit FAO 39 mentions for some soils (6)", "#9ecae1"),
