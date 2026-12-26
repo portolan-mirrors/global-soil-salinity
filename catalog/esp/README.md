@@ -14,7 +14,7 @@ This collection has 45 items, one per year, in 5 decade subcatalogs. Each item h
 
 ## Classes
 
-Each class is lower bound ≤ value < upper bound, so a value exactly on an edge belongs to the upper class: ESP 15.000 % is class 5 although FAO 39's sodic limit is "above 15". The colours are this mirror's.
+From [FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), chapter 4](https://www.fao.org/4/x5871e/x5871e05.htm). Each class is lower bound ≤ value < upper bound, so a value exactly on an edge belongs to the upper class: ESP 15.000 % is class 5 although FAO 39's sodic limit is "above 15". The colours are this mirror's.
 
 | Class | ESP (%) | FAO 39 | Colour |
 |---:|---|---|---|

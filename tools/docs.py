@@ -447,12 +447,12 @@ def collection_readme(var, up: dict) -> str:
         "",
         f"From [{v['classes_source'].split(';')[0].split(':')[0]}]({v['classes_url']}). "
         "Each class is lower bound ≤ value < upper bound, so a value exactly on an edge "
-        "belongs to the upper class: 16.000 dS/m is class 5, 15.999 class 4. FAO's table "
-        "gives the ranges without saying where an edge value falls, except that its top "
-        "class is \"> 16\"; the colours are this mirror's." if var.var == "ECe" else
-        "Each class is lower bound ≤ value < upper bound, so a value exactly on an edge "
-        "belongs to the upper class: ESP 15.000 % is class 5 although FAO 39's sodic "
-        "limit is \"above 15\". The colours are this mirror's.",
+        "belongs to the upper class: " + (
+            "16.000 dS/m is class 5, 15.999 class 4. FAO's table gives the ranges without "
+            "saying where an edge value falls, except that its top class is \"> 16\"; the "
+            "colours are this mirror's." if var.var == "ECe" else
+            "ESP 15.000 % is class 5 although FAO 39's sodic limit is \"above 15\". The "
+            "colours are this mirror's."),
         "",
         class_table(var),
         "",
