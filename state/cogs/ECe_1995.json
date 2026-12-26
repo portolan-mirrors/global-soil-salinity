@@ -1,0 +1,165 @@
+{
+ "key": "ECe_1995.tif",
+ "converter": 2,
+ "record": "16430116",
+ "record_facts": {
+  "record": "16430116",
+  "doi": "10.5281/zenodo.16430116",
+  "version": "2.0",
+  "title": "Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization",
+  "publication_date": "2025-07-26",
+  "creators": [
+   {
+    "name": "Wang, Tiantian",
+    "affiliation": "Institute of Geographic Sciences and Natural Resources Research",
+    "orcid": "0000-0002-9556-8859"
+   }
+  ]
+ },
+ "size": 462522349,
+ "md5": "f4caaa25638148bf9f74655acdfa8e21",
+ "source": {
+  "compression": "LZW",
+  "block": [
+   43200,
+   1
+  ],
+  "overviews": 0
+ },
+ "grid": {
+  "shape": [
+   21600,
+   43200
+  ],
+  "transform": [
+   0.00833333333333333,
+   0.0,
+   -179.99999999999966,
+   0.0,
+   -0.00833333333333333,
+   89.99999999999996
+  ],
+  "epsg": 4326,
+  "data_type": "uint32",
+  "nodata": 4294967295
+ },
+ "data": {
+  "overviews": [
+   [
+    10800,
+    21600
+   ],
+   [
+    5400,
+    10800
+   ],
+   [
+    2700,
+    5400
+   ],
+   [
+    1350,
+    2700
+   ],
+   [
+    675,
+    1350
+   ],
+   [
+    337,
+    675
+   ],
+   [
+    168,
+    337
+   ]
+  ],
+  "warnings": [],
+  "size": 439798754,
+  "sha256": "4214d4dd963b40ce4de4dfbd842b15cdf743619ef354c61e1f332ca8a4e32a24",
+  "md5": "c0ec1e5ede31445eb2231511eedff7da"
+ },
+ "classes": {
+  "overviews": [
+   [
+    10800,
+    21600
+   ],
+   [
+    5400,
+    10800
+   ],
+   [
+    2700,
+    5400
+   ],
+   [
+    1350,
+    2700
+   ],
+   [
+    675,
+    1350
+   ],
+   [
+    337,
+    675
+   ],
+   [
+    168,
+    337
+   ]
+  ],
+  "warnings": [],
+  "size": 14603330,
+  "sha256": "c5d9e76091723c51a68d298c365986cd8ba6a4fa1b6e9548b25fc8804ccef15f",
+  "md5": "4ff807b0085903a5ec5579e7ab07be85"
+ },
+ "stats": {
+  "pixels": 933120000,
+  "valid": 201877037,
+  "valid_percent": 21.635,
+  "minimum": 0.0,
+  "maximum": 27.429,
+  "mean": 1.1711,
+  "stddev": 1.2932,
+  "raw": {
+   "minimum": 0,
+   "maximum": 27429,
+   "mean": 1171.15,
+   "stddev": 1293.16,
+   "valid_percent": 21.635
+  },
+  "percentiles": {
+   "p1": 0.003,
+   "p2": 0.005,
+   "p5": 0.015,
+   "p25": 0.345,
+   "p50": 0.741,
+   "p75": 1.501,
+   "p95": 3.977,
+   "p98": 5.292,
+   "p99": 6.121,
+   "p99_9": 8.265
+  },
+  "classes": [
+   166499568,
+   25419420,
+   9684150,
+   272862,
+   1037
+  ],
+  "class_edges": [
+   2000,
+   4000,
+   8000,
+   16000
+  ],
+  "window": [
+   770,
+   17489,
+   0,
+   43197
+  ]
+ }
+}

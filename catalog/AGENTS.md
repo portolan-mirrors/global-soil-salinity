@@ -1,37 +1,15 @@
-# AGENTS.md — Example Catalog
+# Agent guide: Global soil salinity and sodicity, 1980-2024
 
-Guidance for AI agents and automated clients working with this catalog.
+Every claim here is quoted from the Zenodo record or measured from the data.
 
-**One rule survives every edit to this file.** Every claim here is either quoted
-from a source or measured from the data. If you cannot point at where a fact
-came from, it does not belong in this file. An agent acting on an invented join
-key or an invented column name produces a confident wrong answer, and nothing
-downstream catches it.
+Root: `https://data.source.coop/portolan-mirrors/global-soil-salinity/catalog.json`. Collections:
 
-## What this catalog holds
+- `ece`: electrical conductivity of the saturated soil extract (ECe), dS/m, items `ece-<year>` (1980 to 2024); index `https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/items.parquet`; guide [ece/AGENTS.md](./ece/AGENTS.md).
+- `esp`: exchangeable sodium percentage (ESP), %, items `esp-<year>` (1980 to 2024); index `https://data.source.coop/portolan-mirrors/global-soil-salinity/esp/items.parquet`; guide [esp/AGENTS.md](./esp/AGENTS.md).
 
-TODO(setup): the collections, and what each one covers. Name the public root
-URL so a client that arrived here by another route can orient itself.
+## What to know first
 
-## How to read it
-
-TODO(setup): one worked query per format you publish, each one run against the
-published files before it was written down.
-
-## Join keys
-
-TODO(setup): the columns that join collections to each other, and their types.
-State which side is unique. If no two collections join, say that instead.
-
-## Quirks that produce silently wrong answers
-
-TODO(setup): the traps. A projection that is not WGS84, so lengths come out in
-feet. A column whose name differs from the one the source documentation uses. A
-category field with inconsistent casing. A geometry column that GDAL names
-`geometry_bbox` where the query you copied says `bbox`. These are the entries
-that earn this file, so write them as you find them.
-
-## Structure
-
-Assets and structural links resolve relative to the object that carries them.
-Catalogs here carry no `self` link, so a client tracks its own location.
+- The COGs are uint32: multiply by 0.001 (dS/m for ECe, % for ESP), and mask 4294967295 first.
+- Both collections share one grid (EPSG:4326, 30 arc-seconds), so ECe and ESP of the same year align pixel for pixel; there are no join keys beyond the year and the pixel.
+- Item ids are `<collection>-<year>`; item JSON lives under decade subcatalogs. Use the `items.parquet` index rather than walking the tree.
+- Read the COGs on Source Cooperative. Zenodo's originals (`source` assets) are striped and Zenodo throttles heavy readers.

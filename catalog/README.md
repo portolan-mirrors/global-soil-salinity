@@ -1,32 +1,21 @@
-# Example Catalog
+# Global soil salinity and sodicity, 1980-2024
 
-TODO(setup): replace this file. It is the front door to the published catalog,
-the page people land on at the public base URL. It is not the same document as
-the README in the repository root, which is never published.
+[Open in data browser](https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/catalog.json) · [Source repository](https://github.com/portolan-mirrors/global-soil-salinity) · [Report a problem](https://github.com/portolan-mirrors/global-soil-salinity/issues) · [Hosting repository](https://source.coop/portolan-mirrors/global-soil-salinity)
 
-## What is here
+A [Portolan](https://www.portolan-sdi.org/) mirror of Tiantian Wang's global maps of soil salinity and sodicity, version 2.0 ([Zenodo record 16430116](https://zenodo.org/records/16430116), 2025-07-26). The record: "We introduce a novel framework that leverages the Box-Cox transformation to address the skewed distribution of samples and incorporates additional critical predictors to enhance the accuracy of soil salinity (measured as electrical conductivity of the saturated soil extract, ECe) and sodicity (measured as exchangeable sodium percentage, ESP) estimates." "We provide high-resolution (1 km × 1 km) global maps of soil salinity and sodicity from 1980 to 2024 in GeoTIFF file format in WGS84 for each year."
 
-TODO(setup): the datasets, in one paragraph. Say what each collection covers,
-the area and the time range, and what a reader can do with it.
+| Collection | Items | What it holds |
+|---|---:|---|
+| [Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)](./ece/collection.json) | 45 | Electrical conductivity of the saturated soil extract (ece), dS/m, 1980 to 2024; classes: FAO salinity classes |
+| [Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)](./esp/collection.json) | 45 | Exchangeable sodium percentage (esp), %, 1980 to 2024; classes: sodicity classes |
 
-## License
+Zenodo's GeoTIFFs are striped, not cloud-optimized, so this mirror hosts lossless COG copies (same uint32 values), adds the scale (0.001) and nodata to the band metadata, and adds a class COG per year for the map: FAO salinity classes for ECe ([FAO Soils Bulletin 39](https://www.fao.org/4/x5871e/x5871e00.htm), Table 10) and sodicity classes from the same bulletin's limits for ESP. Each collection README lists the classes and per-year statistics; the [agent guide](AGENTS.md) has recipes and quirks.
 
-TODO(setup): the SPDX identifier, or `other` with a link to the terms. Say who
-holds the rights and what a reuser has to attribute.
+## Source and licence
 
-## Provenance
+- Data: [Zenodo record 16430116](https://zenodo.org/records/16430116), DOI [10.5281/zenodo.16430116](https://doi.org/10.5281/zenodo.16430116), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite: Wang, Tiantian (2025). *Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization* (Version 2.0). Zenodo. https://doi.org/10.5281/zenodo.16430116
+- Mirror tooling: [https://github.com/portolan-mirrors/global-soil-salinity](https://github.com/portolan-mirrors/global-soil-salinity) (Apache-2.0). Tracking issue: [portolan-data#68](https://github.com/portolan-sdi/portolan-data/issues/68). Contact: nissim@radiant.earth.
 
-TODO(setup): where the data came from. Say whether this catalog is the official
-publication from the producing organization, or a mirror of someone else's data.
-If it is a mirror, link the upstream and say how often it syncs.
+## How this mirror stays current
 
-## Access
-
-TODO(setup): one query someone can run without downloading anything, against a
-real published file. Run it before you paste it.
-
-```sql
--- Example shape. Replace the URL and the columns with your own.
-INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs;
-SELECT count(*) FROM 'https://example.invalid/prefix/collection/data.parquet';
-```
+A weekly GitHub Actions job asks Zenodo for the newest version of the record (one request). When nothing changed it stops. A new version's changed files are downloaded, converted and published; unchanged files keep their COGs. See the [repository README](https://github.com/portolan-mirrors/global-soil-salinity#how-this-mirror-stays-current).

@@ -1,0 +1,450 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json"
+ ],
+ "id": "esp",
+ "title": "Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)",
+ "description": "Yearly global maps of soil sodicity, the exchangeable sodium percentage (ESP), at 1 km from 1980 to 2024, by Tiantian Wang ([Zenodo record 16430116](https://zenodo.org/records/16430116), version 2.0, CC BY 4.0): one item per year, grouped by decade. Each item holds a lossless COG copy of the upstream GeoTIFF (uint32; multiply by 0.001 for %) and a class COG in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4) that the data browser draws. Read the [agent guide](AGENTS.md) before you script reads.",
+ "keywords": [
+  "soil",
+  "soil sodicity",
+  "ESP",
+  "exchangeable sodium percentage",
+  "salt-affected soils",
+  "land degradation",
+  "agriculture",
+  "1 km",
+  "global",
+  "time series",
+  "soil sodicity",
+  "Box-Cox transformation",
+  "spatial-temporal trends",
+  "soil salinization",
+  "soil sodification"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "Wang, Tiantian (Institute of Geographic Sciences and Natural Resources Research)",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://zenodo.org/records/16430116",
+   "description": "Made the maps and publishes them on Zenodo (record 16430116, version 2.0) under CC BY 4.0."
+  },
+  {
+   "name": "Portolan Mirrors",
+   "roles": [
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "email": "nissim@radiant.earth",
+   "description": "Hosts lossless COG copies of the GeoTIFFs, class COGs, the STAC metadata, an item index, an overview and documentation."
+  }
+ ],
+ "contacts": [
+  {
+   "name": "Portolan Mirrors",
+   "organization": "Portolan Mirrors",
+   "roles": [
+    "maintainer"
+   ],
+   "emails": [
+    {
+     "value": "nissim@radiant.earth"
+    }
+   ]
+  }
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -180.0,
+     -56.525,
+     180.0,
+     83.625
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "1980-01-01T00:00:00Z",
+     "2024-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "updated": "2025-07-26T06:21:37Z",
+ "sci:citation": "Wang, Tiantian (2025). Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization (Version 2.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16430116",
+ "sci:doi": "10.5281/zenodo.16430116",
+ "summaries": {
+  "gss:variable": [
+   "ESP"
+  ],
+  "gss:year": {
+   "minimum": 1980,
+   "maximum": 2024
+  },
+  "gsd": [
+   1000
+  ],
+  "proj:code": [
+   "EPSG:4326"
+  ]
+ },
+ "renders": {
+  "default": {
+   "title": "Soil sodicity (ESP): sodicity classes (class COG, 1 km)",
+   "assets": [
+    "classes"
+   ],
+   "colormap": {
+    "1": [
+     226,
+     235,
+     243,
+     255
+    ],
+    "2": [
+     158,
+     202,
+     225,
+     255
+    ],
+    "3": [
+     66,
+     146,
+     198,
+     255
+    ],
+    "4": [
+     8,
+     81,
+     156,
+     255
+    ],
+    "5": [
+     215,
+     48,
+     31,
+     255
+    ]
+   },
+   "nodata": 0,
+   "resampling": "nearest"
+  },
+  "continuous": {
+   "title": "Soil sodicity (ESP), 0 to 15 % (magma; stored integers 0 to 15000, scale 0.001)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma",
+   "rescale": [
+    [
+     0,
+     15000
+    ]
+   ],
+   "nodata": 4294967295,
+   "resampling": "nearest"
+  }
+ },
+ "item_assets": {
+  "data": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Soil sodicity (ESP), 1 km, uint32 (COG)",
+   "data_type": "uint32",
+   "nodata": 4294967295,
+   "raster:spatial_resolution": 1000,
+   "bands": [
+    {
+     "name": "esp",
+     "data_type": "uint32",
+     "nodata": 4294967295,
+     "unit": "%",
+     "raster:scale": 0.001,
+     "raster:offset": 0
+    }
+   ]
+  },
+  "classes": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Sodicity classes, 1 km (COG)",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "very-low",
+     "title": "Very low (0 to 2) %",
+     "description": "Below the lowest FAO 39 limit (this mirror's split)",
+     "color_hint": "E2EBF3"
+    },
+    {
+     "value": 2,
+     "name": "low",
+     "title": "Low (2 to 6) %",
+     "description": "Below the lower limit FAO 39 mentions for some soils (6)",
+     "color_hint": "9ECAE1"
+    },
+    {
+     "value": 3,
+     "name": "moderate",
+     "title": "Moderate (6 to 10) %",
+     "description": "Above FAO 39's lower limit for some soils (6)",
+     "color_hint": "4292C6"
+    },
+    {
+     "value": 4,
+     "name": "high-not-sodic",
+     "title": "High, not sodic (10 to 15) %",
+     "description": "Yields of sensitive crops seriously affected above about 10 (FAO 39, Table 32)",
+     "color_hint": "08519C"
+    },
+    {
+     "value": 5,
+     "name": "sodic",
+     "title": "Sodic (above 15) %",
+     "description": "FAO 39 defines sodic soils as ESP above 15",
+     "color_hint": "D7301F"
+    }
+   ]
+  },
+  "source": {
+   "type": "image/tiff; application=geotiff",
+   "roles": [
+    "source"
+   ],
+   "title": "Zenodo's original GeoTIFF"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116: licence cc-by-4.0"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116 (version 2.0): Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.16430116",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://www.fao.org/4/x5871e/x5871e05.htm",
+   "type": "text/html",
+   "title": "Class source: FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), chapter 4"
+  },
+  {
+   "rel": "child",
+   "href": "./1980s/catalog.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), 1980s"
+  },
+  {
+   "rel": "child",
+   "href": "./1990s/catalog.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), 1990s"
+  },
+  {
+   "rel": "child",
+   "href": "./2000s/catalog.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), 2000s"
+  },
+  {
+   "rel": "child",
+   "href": "./2010s/catalog.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), 2010s"
+  },
+  {
+   "rel": "child",
+   "href": "./2020s/catalog.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), 2020s"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/esp/collection.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ],
+ "assets": {
+  "items": {
+   "href": "./items.parquet",
+   "type": "application/vnd.apache.parquet",
+   "roles": [
+    "collection-mirror"
+   ],
+   "title": "Item index (stac-geoparquet)",
+   "description": "Every item of this collection, one row per year.",
+   "file:size": 50780,
+   "file:checksum": "12206c9dd437e0eaa7d91ade67060e9b5b4fe825acb96b06cbd29e6ec1b6cdfbf109"
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview",
+    "visual"
+   ],
+   "title": "Soil sodicity (ESP), 2024 (newest year), web overview (about 2.4 km)",
+   "description": "8-bit RGBA picture of the 2024 classes (limits from FAO Soils Bulletin 39, chapter 4) in Web Mercator on the zoom 6 grid, in the class COG's colours, alpha 0 where the source has no data. Each pixel is the most common class of the 1 km pixels under it (tools/make_overview.py). Its pixels are colours: use an item's data asset for values.",
+   "file:size": 9829063,
+   "file:checksum": "12207b95fa01836ab193fb02a56d91837ab28871971a570121a220273bc9882ead2b",
+   "start_datetime": "2024-01-01T00:00:00Z",
+   "end_datetime": "2024-12-31T23:59:59Z",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    16384,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    20037508.342789244
+   ],
+   "proj:bbox": [
+    -20037508.343,
+    -20037508.343,
+    20037508.343,
+    20037508.343
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where the source has a value, 0 where it has none"
+    }
+   ]
+  },
+  "style-2024": {
+   "href": "./styles/2024.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "title": "Soil sodicity (ESP), 2024, sodicity classes",
+   "description": "Soil sodicity (ESP) in 2024 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to 2) % #e2ebf3, Low (2 to 6) % #9ecae1, Moderate (6 to 10) % #4292c6, High, not sodic (10 to 15) % #08519c, Sodic (above 15) % #d7301f. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1866,
+   "file:checksum": "122060d7c365c54d8c0543e342d351119cff703582d33661644b0b41a1eec3a872dc"
+  },
+  "style-1980": {
+   "href": "./styles/1980.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Soil sodicity (ESP), 1980, sodicity classes",
+   "description": "Soil sodicity (ESP) in 1980 over Esri World Light Gray, in sodicity classes (limits from FAO Soils Bulletin 39, chapter 4): Very low (0 to 2) % #e2ebf3, Low (2 to 6) % #9ecae1, Moderate (6 to 10) % #4292c6, High, not sodic (10 to 15) % #08519c, Sodic (above 15) % #d7301f. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1355,
+   "file:checksum": "1220bb5cd666c852552b7b6ab584d8d60fc826a203ae768e5c8fc3abb154b4635320"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "roles": [
+    "thumbnail"
+   ],
+   "title": "Thumbnail",
+   "description": "The 2024 web overview of the land between 60 S and 84 N over Esri World Light Gray, rendered by tools/make_thumbnail.py.",
+   "file:size": 172982,
+   "file:checksum": "122033bfa16e8291c87e3563f6d794ae665253cffb1bb19bb08304a999d4302171b2"
+  }
+ }
+}

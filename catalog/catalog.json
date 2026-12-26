@@ -1,39 +1,104 @@
 {
-  "type": "Catalog",
-  "stac_version": "1.1.0",
-  "stac_extensions": [
-    "https://schemas.portolan-sdi.org/portolan/v0.2.0/schema.json"
-  ],
-  "id": "example-catalog",
-  "title": "Example Catalog",
-  "description": "TODO(setup): one or two sentences saying what this catalog holds, who produced the data, and who it is for. A person and an agent both read this first.",
-  "links": [
-    {
-      "rel": "root",
-      "href": "./catalog.json",
-      "type": "application/json"
-    },
-    {
-      "rel": "describedby",
-      "href": "./README.md",
-      "type": "text/markdown",
-      "title": "Catalog README"
-    },
-    {
-      "rel": "agents",
-      "href": "./AGENTS.md",
-      "type": "text/markdown",
-      "title": "Catalog agent guide"
-    },
-    {
-      "rel": "vcs",
-      "href": "https://github.com/TODO(setup)",
-      "title": "Source repository"
-    },
-    {
-      "rel": "issues",
-      "href": "https://github.com/TODO(setup)/issues",
-      "title": "Issue tracker"
-    }
-  ]
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "global-soil-salinity",
+ "title": "Global soil salinity and sodicity, 1980-2024",
+ "description": "A Portolan mirror of Tiantian Wang's global maps of soil salinity (ECe, the electrical conductivity of the saturated soil extract, dS/m) and soil sodicity (ESP, the exchangeable sodium percentage) for every year from 1980 to 2024 at 1 km ([Zenodo record 16430116](https://zenodo.org/records/16430116), version 2.0, CC BY 4.0). 2 collections, one item per year; the GeoTIFFs are hosted here as lossless COGs, with class COGs for the map. Read the [agent guide](AGENTS.md) before you script reads.",
+ "updated": "2025-07-26T06:21:37Z",
+ "gss:zenodo_record": "16430116",
+ "gss:zenodo_updated": "2025-07-26T06:21:37.452512+00:00",
+ "links": [
+  {
+   "rel": "root",
+   "href": "./catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "self",
+   "href": "https://data.source.coop/portolan-mirrors/global-soil-salinity/catalog.json",
+   "type": "application/json"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Catalog README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Catalog agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116: licence cc-by-4.0"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116 (version 2.0): Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.16430116",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "child",
+   "href": "./ece/collection.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)"
+  },
+  {
+   "rel": "child",
+   "href": "./esp/collection.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/catalog.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  },
+  {
+   "rel": "icon",
+   "href": "./_assets/icon.png",
+   "type": "image/png",
+   "title": "Catalog icon (the FAO salinity class colours; not a publisher logo)"
+  }
+ ]
 }

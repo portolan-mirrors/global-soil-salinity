@@ -1,0 +1,450 @@
+{
+ "type": "Collection",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/item-assets/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/contacts/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json"
+ ],
+ "id": "ece",
+ "title": "Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)",
+ "description": "Yearly global maps of soil salinity, the electrical conductivity of the saturated soil extract (ECe), at 1 km from 1980 to 2024, by Tiantian Wang ([Zenodo record 16430116](https://zenodo.org/records/16430116), version 2.0, CC BY 4.0): one item per year, grouped by decade. Each item holds a lossless COG copy of the upstream GeoTIFF (uint32; multiply by 0.001 for dS/m) and a class COG in FAO salinity classes (FAO Soils Bulletin 39, Table 10) that the data browser draws. Read the [agent guide](AGENTS.md) before you script reads.",
+ "keywords": [
+  "soil",
+  "soil salinity",
+  "ECe",
+  "electrical conductivity of the saturated soil extract",
+  "salt-affected soils",
+  "land degradation",
+  "agriculture",
+  "1 km",
+  "global",
+  "time series",
+  "soil sodicity",
+  "Box-Cox transformation",
+  "spatial-temporal trends",
+  "soil salinization",
+  "soil sodification"
+ ],
+ "license": "CC-BY-4.0",
+ "providers": [
+  {
+   "name": "Wang, Tiantian (Institute of Geographic Sciences and Natural Resources Research)",
+   "roles": [
+    "producer",
+    "licensor"
+   ],
+   "url": "https://zenodo.org/records/16430116",
+   "description": "Made the maps and publishes them on Zenodo (record 16430116, version 2.0) under CC BY 4.0."
+  },
+  {
+   "name": "Portolan Mirrors",
+   "roles": [
+    "host"
+   ],
+   "url": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "email": "nissim@radiant.earth",
+   "description": "Hosts lossless COG copies of the GeoTIFFs, class COGs, the STAC metadata, an item index, an overview and documentation."
+  }
+ ],
+ "contacts": [
+  {
+   "name": "Portolan Mirrors",
+   "organization": "Portolan Mirrors",
+   "roles": [
+    "maintainer"
+   ],
+   "emails": [
+    {
+     "value": "nissim@radiant.earth"
+    }
+   ]
+  }
+ ],
+ "extent": {
+  "spatial": {
+   "bbox": [
+    [
+     -180.0,
+     -56.525,
+     180.0,
+     83.625
+    ]
+   ]
+  },
+  "temporal": {
+   "interval": [
+    [
+     "1980-01-01T00:00:00Z",
+     "2024-12-31T23:59:59Z"
+    ]
+   ]
+  }
+ },
+ "updated": "2025-07-26T06:21:37Z",
+ "sci:citation": "Wang, Tiantian (2025). Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization (Version 2.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16430116",
+ "sci:doi": "10.5281/zenodo.16430116",
+ "summaries": {
+  "gss:variable": [
+   "ECe"
+  ],
+  "gss:year": {
+   "minimum": 1980,
+   "maximum": 2024
+  },
+  "gsd": [
+   1000
+  ],
+  "proj:code": [
+   "EPSG:4326"
+  ]
+ },
+ "renders": {
+  "default": {
+   "title": "Soil salinity (ECe): FAO salinity classes (class COG, 1 km)",
+   "assets": [
+    "classes"
+   ],
+   "colormap": {
+    "1": [
+     235,
+     232,
+     195,
+     255
+    ],
+    "2": [
+     254,
+     196,
+     79,
+     255
+    ],
+    "3": [
+     253,
+     141,
+     60,
+     255
+    ],
+    "4": [
+     227,
+     26,
+     28,
+     255
+    ],
+    "5": [
+     128,
+     0,
+     38,
+     255
+    ]
+   },
+   "nodata": 0,
+   "resampling": "nearest"
+  },
+  "continuous": {
+   "title": "Soil salinity (ECe), 0 to 8 dS/m (magma; stored integers 0 to 8000, scale 0.001)",
+   "assets": [
+    "data"
+   ],
+   "colormap_name": "magma",
+   "rescale": [
+    [
+     0,
+     8000
+    ]
+   ],
+   "nodata": 4294967295,
+   "resampling": "nearest"
+  }
+ },
+ "item_assets": {
+  "data": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Soil salinity (ECe), 1 km, uint32 (COG)",
+   "data_type": "uint32",
+   "nodata": 4294967295,
+   "raster:spatial_resolution": 1000,
+   "bands": [
+    {
+     "name": "ece",
+     "data_type": "uint32",
+     "nodata": 4294967295,
+     "unit": "dS/m",
+     "raster:scale": 0.001,
+     "raster:offset": 0
+    }
+   ]
+  },
+  "classes": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Fao salinity classes, 1 km (COG)",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "non-saline",
+     "title": "Non saline (0 to 2) dS/m",
+     "description": "Salinity effects negligible",
+     "color_hint": "EBE8C3"
+    },
+    {
+     "value": 2,
+     "name": "slightly-saline",
+     "title": "Slightly saline (2 to 4) dS/m",
+     "description": "Yields of sensitive crops may be restricted",
+     "color_hint": "FEC44F"
+    },
+    {
+     "value": 3,
+     "name": "moderately-saline",
+     "title": "Moderately saline (4 to 8) dS/m",
+     "description": "Yields of many crops are restricted",
+     "color_hint": "FD8D3C"
+    },
+    {
+     "value": 4,
+     "name": "strongly-saline",
+     "title": "Strongly saline (8 to 16) dS/m",
+     "description": "Only tolerant crops yield satisfactorily",
+     "color_hint": "E31A1C"
+    },
+    {
+     "value": 5,
+     "name": "very-strongly-saline",
+     "title": "Very strongly saline (above 16) dS/m",
+     "description": "Only a few very tolerant crops yield satisfactorily",
+     "color_hint": "800026"
+    }
+   ]
+  },
+  "source": {
+   "type": "image/tiff; application=geotiff",
+   "roles": [
+    "source"
+   ],
+   "title": "Zenodo's original GeoTIFF"
+  }
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Collection README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Collection agent guide"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "license",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116: licence cc-by-4.0"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116 (version 2.0): Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.16430116",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "related",
+   "href": "https://www.fao.org/4/x5871e/x5871e04.htm",
+   "type": "text/html",
+   "title": "Class source: FAO Soils Bulletin 39 (Abrol, Yadav and Massoud 1988), Table 10, \"Soil salinity classes and crop growth\""
+  },
+  {
+   "rel": "child",
+   "href": "./1980s/catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 1980s"
+  },
+  {
+   "rel": "child",
+   "href": "./1990s/catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 1990s"
+  },
+  {
+   "rel": "child",
+   "href": "./2000s/catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 2000s"
+  },
+  {
+   "rel": "child",
+   "href": "./2010s/catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 2010s"
+  },
+  {
+   "rel": "child",
+   "href": "./2020s/catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 2020s"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/ece/collection.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ],
+ "assets": {
+  "items": {
+   "href": "./items.parquet",
+   "type": "application/vnd.apache.parquet",
+   "roles": [
+    "collection-mirror"
+   ],
+   "title": "Item index (stac-geoparquet)",
+   "description": "Every item of this collection, one row per year.",
+   "file:size": 50820,
+   "file:checksum": "12204a5e8bc3616bf9cff101c26919bdaa53b1c60f058880639506df191471819130"
+  },
+  "overview": {
+   "href": "./overview.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "overview",
+    "visual"
+   ],
+   "title": "Soil salinity (ECe), 2024 (newest year), web overview (about 2.4 km)",
+   "description": "8-bit RGBA picture of the 2024 classes (FAO Soils Bulletin 39, Table 10) in Web Mercator on the zoom 6 grid, in the class COG's colours, alpha 0 where the source has no data. Each pixel is the most common class of the 1 km pixels under it (tools/make_overview.py). Its pixels are colours: use an item's data asset for values.",
+   "file:size": 9343903,
+   "file:checksum": "12201780588fe8f04e61bd8488b16bc5809de5340607f4d0d78511629f1a700ee135",
+   "start_datetime": "2024-01-01T00:00:00Z",
+   "end_datetime": "2024-12-31T23:59:59Z",
+   "proj:code": "EPSG:3857",
+   "proj:shape": [
+    16384,
+    16384
+   ],
+   "proj:transform": [
+    2445.98490512564,
+    0.0,
+    -20037508.342789244,
+    0.0,
+    -2445.98490512564,
+    20037508.342789244
+   ],
+   "proj:bbox": [
+    -20037508.343,
+    -20037508.343,
+    20037508.343,
+    20037508.343
+   ],
+   "data_type": "uint8",
+   "bands": [
+    {
+     "name": "red",
+     "data_type": "uint8"
+    },
+    {
+     "name": "green",
+     "data_type": "uint8"
+    },
+    {
+     "name": "blue",
+     "data_type": "uint8"
+    },
+    {
+     "name": "alpha",
+     "data_type": "uint8",
+     "description": "255 where the source has a value, 0 where it has none"
+    }
+   ]
+  },
+  "style-2024": {
+   "href": "./styles/2024.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style",
+    "default"
+   ],
+   "title": "Soil salinity (ECe), 2024, FAO salinity classes",
+   "description": "Soil salinity (ECe) in 2024 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to 2) dS/m #ebe8c3, Slightly saline (2 to 4) dS/m #fec44f, Moderately saline (4 to 8) dS/m #fd8d3c, Strongly saline (8 to 16) dS/m #e31a1c, Very strongly saline (above 16) dS/m #800026. Zooms 0 to 6 draw the 2.4 km overview COG of 2024; from zoom 7 the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1912,
+   "file:checksum": "1220cfe0b1e92430279e55142694ee61e324738b1030e8c9ae9a4dee80952893d743"
+  },
+  "style-1980": {
+   "href": "./styles/1980.json",
+   "type": "application/vnd.mapbox.style+json",
+   "roles": [
+    "style"
+   ],
+   "title": "Soil salinity (ECe), 1980, FAO salinity classes",
+   "description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to 2) dS/m #ebe8c3, Slightly saline (2 to 4) dS/m #fec44f, Moderately saline (4 to 8) dS/m #fd8d3c, Strongly saline (8 to 16) dS/m #e31a1c, Very strongly saline (above 16) dS/m #800026. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources.",
+   "file:size": 1401,
+   "file:checksum": "12207a10cef33371baf72005be5702a764c760b3c9ce32be6bd96293f80e7fe90d13"
+  },
+  "thumbnail": {
+   "href": "./thumbnail.png",
+   "type": "image/png",
+   "roles": [
+    "thumbnail"
+   ],
+   "title": "Thumbnail",
+   "description": "The 2024 web overview of the land between 60 S and 84 N over Esri World Light Gray, rendered by tools/make_thumbnail.py.",
+   "file:size": 179296,
+   "file:checksum": "122072df9ede324951b055b5268815dbbfe4319b93db018cbba6eac49a770450c616"
+  }
+ }
+}

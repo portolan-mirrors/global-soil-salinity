@@ -1,0 +1,477 @@
+{
+ "record": "16430116",
+ "concept": "15829524",
+ "doi": "10.5281/zenodo.16430116",
+ "title": "Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization",
+ "version": "2.0",
+ "license": "cc-by-4.0",
+ "publication_date": "2025-07-26",
+ "updated": "2025-07-26T06:21:37.452512+00:00",
+ "creators": [
+  {
+   "name": "Wang, Tiantian",
+   "affiliation": "Institute of Geographic Sciences and Natural Resources Research",
+   "orcid": "0000-0002-9556-8859"
+  }
+ ],
+ "keywords": [
+  "soil sodicity",
+  "Box-Cox transformation",
+  "spatial-temporal trends",
+  "soil salinization",
+  "soil sodification"
+ ],
+ "description": "<p>We introduce a novel framework that leverages the Box-Cox transformation to address the skewed distribution of samples and incorporates additional critical predictors to enhance the accuracy of soil salinity (measured as electrical conductivity of the saturated soil extract, ECe) and sodicity (measured as exchangeable sodium percentage, ESP) estimates.</p>\n<p>We provide high-resolution (1 km &times; 1 km) global maps of soil salinity and sodicity from 1980 to 2024 in GeoTIFF file format in WGS84 for each year.</p>\n<p>Note: the scale factor for ECe and ESP maps is 0.001. NoData is 4.2949673e+09.</p>",
+ "files": [
+  {
+   "key": "ECe_1980.tif",
+   "size": 438472526,
+   "md5": "0bb02bf19656b2c87e770c96b12319ea"
+  },
+  {
+   "key": "ECe_1981.tif",
+   "size": 438678519,
+   "md5": "bf7f1800ebef727dbd120a0d840cc6ed"
+  },
+  {
+   "key": "ECe_1982.tif",
+   "size": 437492089,
+   "md5": "296c0ac5304c16a22b10390f102ef2d3"
+  },
+  {
+   "key": "ECe_1983.tif",
+   "size": 439290453,
+   "md5": "80f534e32890b77f1942078c10f4c973"
+  },
+  {
+   "key": "ECe_1984.tif",
+   "size": 437336733,
+   "md5": "2c892bbc6e4e3dd3c65d24bda70f37c7"
+  },
+  {
+   "key": "ECe_1985.tif",
+   "size": 451882213,
+   "md5": "081f3eb707e3a0158f5f28df1df301db"
+  },
+  {
+   "key": "ECe_1986.tif",
+   "size": 456393457,
+   "md5": "887db4b9965b2c6e56e347c6b206e473"
+  },
+  {
+   "key": "ECe_1987.tif",
+   "size": 456701637,
+   "md5": "e54efe1337426792cc7851bcc091f0a2"
+  },
+  {
+   "key": "ECe_1988.tif",
+   "size": 452888859,
+   "md5": "1c4ae30a9d7f6e25ef013e38608f96bc"
+  },
+  {
+   "key": "ECe_1989.tif",
+   "size": 454546167,
+   "md5": "b6d3e09e3cccad413da2bead71bbfba7"
+  },
+  {
+   "key": "ECe_1990.tif",
+   "size": 454939969,
+   "md5": "974b6fc71c8cf9e36d7a6c2ac8a46257"
+  },
+  {
+   "key": "ECe_1991.tif",
+   "size": 455360239,
+   "md5": "194db90071b4cb304a42b373f3c868ae"
+  },
+  {
+   "key": "ECe_1992.tif",
+   "size": 462105679,
+   "md5": "4fa11aeb71e1e9731869e9d9c4df796a"
+  },
+  {
+   "key": "ECe_1993.tif",
+   "size": 460255035,
+   "md5": "230adf0c996998b3628bbf03967ec5de"
+  },
+  {
+   "key": "ECe_1994.tif",
+   "size": 463381605,
+   "md5": "14d73520f22628ea9b0f7b38e2fcb957"
+  },
+  {
+   "key": "ECe_1995.tif",
+   "size": 462522349,
+   "md5": "f4caaa25638148bf9f74655acdfa8e21"
+  },
+  {
+   "key": "ECe_1996.tif",
+   "size": 460261855,
+   "md5": "15bb467d049b455969bfe30a583777e8"
+  },
+  {
+   "key": "ECe_1997.tif",
+   "size": 460106297,
+   "md5": "4416b11b2dc077ba5c4a8cfea9e8a580"
+  },
+  {
+   "key": "ECe_1998.tif",
+   "size": 463747295,
+   "md5": "f065ae6b74fe209afc69d8bacd3095d7"
+  },
+  {
+   "key": "ECe_1999.tif",
+   "size": 458353767,
+   "md5": "f4ba455bcb67bca537233f796bc3af90"
+  },
+  {
+   "key": "ECe_2000.tif",
+   "size": 459678349,
+   "md5": "61f6a45481cac1d0a4fab6260b081a81"
+  },
+  {
+   "key": "ECe_2001.tif",
+   "size": 460647109,
+   "md5": "f830076a2bf48adf8592f65c310cd24d"
+  },
+  {
+   "key": "ECe_2002.tif",
+   "size": 460525815,
+   "md5": "133a9ce424ac2457adf30ac8585b224d"
+  },
+  {
+   "key": "ECe_2003.tif",
+   "size": 459184469,
+   "md5": "e91db72797027fadadf565ea9ef7263b"
+  },
+  {
+   "key": "ECe_2004.tif",
+   "size": 459324437,
+   "md5": "f830bd994ed667a580bb307d3d06036c"
+  },
+  {
+   "key": "ECe_2005.tif",
+   "size": 458842083,
+   "md5": "3a308951b3a38c4a643d5ea8a3dbe6dc"
+  },
+  {
+   "key": "ECe_2006.tif",
+   "size": 458178705,
+   "md5": "e34ed7e9189721db78f53a2d3b330091"
+  },
+  {
+   "key": "ECe_2007.tif",
+   "size": 458943925,
+   "md5": "1fc7038a82d0a5e48c09e3ec9f397211"
+  },
+  {
+   "key": "ECe_2008.tif",
+   "size": 458506711,
+   "md5": "38ae7211c1544e6d9c54d3cd59e39983"
+  },
+  {
+   "key": "ECe_2009.tif",
+   "size": 457977559,
+   "md5": "1fc86df6dc3a8bff6f38c74ed558e4d2"
+  },
+  {
+   "key": "ECe_2010.tif",
+   "size": 458381143,
+   "md5": "3b288e31d029e4432970cba9ffe49614"
+  },
+  {
+   "key": "ECe_2011.tif",
+   "size": 458031503,
+   "md5": "0c93178fc9b466103adc1f266c240844"
+  },
+  {
+   "key": "ECe_2012.tif",
+   "size": 460041029,
+   "md5": "87c027ef02289db717797c32321562dd"
+  },
+  {
+   "key": "ECe_2013.tif",
+   "size": 460317439,
+   "md5": "250d6bede870fe23e4a5c1d7b06d4738"
+  },
+  {
+   "key": "ECe_2014.tif",
+   "size": 460976339,
+   "md5": "8b2a435f3a9ff642badf678a98b30f05"
+  },
+  {
+   "key": "ECe_2015.tif",
+   "size": 461826473,
+   "md5": "bb0f6e721bf00540b25b13c8433d82c0"
+  },
+  {
+   "key": "ECe_2016.tif",
+   "size": 460712383,
+   "md5": "74e0cd7eea4eb9e1aa5c500ef83ba776"
+  },
+  {
+   "key": "ECe_2017.tif",
+   "size": 460896665,
+   "md5": "9ee2abfe85d8831b62eee0fa9c27e8b6"
+  },
+  {
+   "key": "ECe_2018.tif",
+   "size": 458401307,
+   "md5": "597ca588e0fea698bbae8a7a77c966e1"
+  },
+  {
+   "key": "ECe_2019.tif",
+   "size": 462680745,
+   "md5": "c83e59b2c5395dadab4310e8b012e6fe"
+  },
+  {
+   "key": "ECe_2020.tif",
+   "size": 461511753,
+   "md5": "fdeec5e291c7694b2211dc8d825ae7ea"
+  },
+  {
+   "key": "ECe_2021.tif",
+   "size": 467327135,
+   "md5": "6514e0f3b99eb8a5ceb333562f768326"
+  },
+  {
+   "key": "ECe_2022.tif",
+   "size": 466510331,
+   "md5": "5099de9f140bdf5283d1c6629d1fdecf"
+  },
+  {
+   "key": "ECe_2023.tif",
+   "size": 495456151,
+   "md5": "222e73e4828e19a85bb5433d08ebad6d"
+  },
+  {
+   "key": "ECe_2024.tif",
+   "size": 495260487,
+   "md5": "50226f6b71ad9355c92fd038ea6e6a7f"
+  },
+  {
+   "key": "ESP_1980.tif",
+   "size": 413912912,
+   "md5": "c9934c7608cbf54ac113e22bf1fd87ee"
+  },
+  {
+   "key": "ESP_1981.tif",
+   "size": 413246069,
+   "md5": "26f5d955926ec3a5f6336068f7f2ef5d"
+  },
+  {
+   "key": "ESP_1982.tif",
+   "size": 426597957,
+   "md5": "57d6958db80e0f5c965e72d8773b3cf2"
+  },
+  {
+   "key": "ESP_1983.tif",
+   "size": 431816787,
+   "md5": "b36c6456f00f1ef18c53cb0fb1a2502f"
+  },
+  {
+   "key": "ESP_1984.tif",
+   "size": 430984269,
+   "md5": "9d1ce93543e35494910bdd46a314b651"
+  },
+  {
+   "key": "ESP_1985.tif",
+   "size": 432148287,
+   "md5": "fb5458155bc3a19626fb414fe9ab5b50"
+  },
+  {
+   "key": "ESP_1986.tif",
+   "size": 428655059,
+   "md5": "695199ccbdea62e106bb3954de909981"
+  },
+  {
+   "key": "ESP_1987.tif",
+   "size": 429221359,
+   "md5": "c4db7c3dd02114099eba81b18b97ae0e"
+  },
+  {
+   "key": "ESP_1988.tif",
+   "size": 434807537,
+   "md5": "fb0934ceb312dbc136a64a1e91d71834"
+  },
+  {
+   "key": "ESP_1989.tif",
+   "size": 431292789,
+   "md5": "03a86fcc9455ca4f6a4d2680f0ca7a06"
+  },
+  {
+   "key": "ESP_1990.tif",
+   "size": 431142997,
+   "md5": "6b3784835ebf4e82b6cdf154da343fc6"
+  },
+  {
+   "key": "ESP_1991.tif",
+   "size": 437679111,
+   "md5": "637f689bd1e25d5445db9f3eb245f1ee"
+  },
+  {
+   "key": "ESP_1992.tif",
+   "size": 434507845,
+   "md5": "6a6ac6c553595bbc9279b2186690a93d"
+  },
+  {
+   "key": "ESP_1993.tif",
+   "size": 437345341,
+   "md5": "b9029b7d8dd447b4cb557177dce51806"
+  },
+  {
+   "key": "ESP_1994.tif",
+   "size": 436115573,
+   "md5": "b0426ad6bbd27489ba2fcc2eb8eeb2a2"
+  },
+  {
+   "key": "ESP_1995.tif",
+   "size": 434525819,
+   "md5": "f7d03f1078e6f7755f72a007f634d6f8"
+  },
+  {
+   "key": "ESP_1996.tif",
+   "size": 429537343,
+   "md5": "be80eceefbd0fef46b4951bd6c84a8d0"
+  },
+  {
+   "key": "ESP_1997.tif",
+   "size": 430946493,
+   "md5": "9b565622a773e4dc1a4c26a04c01fe1f"
+  },
+  {
+   "key": "ESP_1998.tif",
+   "size": 435080875,
+   "md5": "0f942317f1e441f6a5bac10126b9831a"
+  },
+  {
+   "key": "ESP_1999.tif",
+   "size": 429253989,
+   "md5": "016f303b2ef5bb49e1414236ef252d92"
+  },
+  {
+   "key": "ESP_2000.tif",
+   "size": 342885987,
+   "md5": "af9e3d9f61c9678568f011f84f05866b"
+  },
+  {
+   "key": "ESP_2001.tif",
+   "size": 350511121,
+   "md5": "ac38564bce54346007a3e450f6a583cf"
+  },
+  {
+   "key": "ESP_2002.tif",
+   "size": 344074587,
+   "md5": "5400c615e4e1af249899f432cea57e38"
+  },
+  {
+   "key": "ESP_2003.tif",
+   "size": 349637629,
+   "md5": "1b74c13a8d2f8ff6703d014299601cc5"
+  },
+  {
+   "key": "ESP_2004.tif",
+   "size": 348098847,
+   "md5": "4245a1dd143228f9d1b156436bc22824"
+  },
+  {
+   "key": "ESP_2005.tif",
+   "size": 350613965,
+   "md5": "309ddeb070d837cf4b893fe84dafc1e3"
+  },
+  {
+   "key": "ESP_2006.tif",
+   "size": 348962629,
+   "md5": "436628f6cb235dc0cb7aaf1464b7246e"
+  },
+  {
+   "key": "ESP_2007.tif",
+   "size": 350379179,
+   "md5": "c1e0002543dcf5aa17ad0f24ab21bdf2"
+  },
+  {
+   "key": "ESP_2008.tif",
+   "size": 346948515,
+   "md5": "0a2951649b191f7b5263f11b5ef76771"
+  },
+  {
+   "key": "ESP_2009.tif",
+   "size": 346454555,
+   "md5": "d6291c4a02e42959db65e31277550cf5"
+  },
+  {
+   "key": "ESP_2010.tif",
+   "size": 346260507,
+   "md5": "4a4edf5b54276a7b25ae34ba52a4e286"
+  },
+  {
+   "key": "ESP_2011.tif",
+   "size": 344643227,
+   "md5": "2b36a07836a56b345e4a1a123903b4ef"
+  },
+  {
+   "key": "ESP_2012.tif",
+   "size": 344735617,
+   "md5": "4358dc6854d0603b90488a00e12ed44d"
+  },
+  {
+   "key": "ESP_2013.tif",
+   "size": 344620643,
+   "md5": "e8b793090c8b1c751a53653e0810ccd6"
+  },
+  {
+   "key": "ESP_2014.tif",
+   "size": 348525621,
+   "md5": "3ff598edbe7bb677f3b9f1f573bd4e7f"
+  },
+  {
+   "key": "ESP_2015.tif",
+   "size": 349666781,
+   "md5": "d78512c77fa899fb6743ec846f1fd5d0"
+  },
+  {
+   "key": "ESP_2016.tif",
+   "size": 353751949,
+   "md5": "3b3e6b497bd2f5d058e6675ff23ec246"
+  },
+  {
+   "key": "ESP_2017.tif",
+   "size": 352289303,
+   "md5": "98ad33d3c89a80ccc8af5bf1513bf05f"
+  },
+  {
+   "key": "ESP_2018.tif",
+   "size": 348365463,
+   "md5": "dfcdfcbb1281bedbcafab66a85c48805"
+  },
+  {
+   "key": "ESP_2019.tif",
+   "size": 352116201,
+   "md5": "8b6c08dac888867ff7be555160faa8ad"
+  },
+  {
+   "key": "ESP_2020.tif",
+   "size": 355495677,
+   "md5": "7b715037ef8fedefbaec1ecb7c742e19"
+  },
+  {
+   "key": "ESP_2021.tif",
+   "size": 444038373,
+   "md5": "52a94981811db4d8f41a9c63ec2b2872"
+  },
+  {
+   "key": "ESP_2022.tif",
+   "size": 441788857,
+   "md5": "d082ea882515ef0553342e6e46736177"
+  },
+  {
+   "key": "ESP_2023.tif",
+   "size": 464677875,
+   "md5": "672ad0c7318d71c704dbe3189f107ed6"
+  },
+  {
+   "key": "ESP_2024.tif",
+   "size": 463672453,
+   "md5": "8f42c9617c64a74ca36b9563813cb727"
+  }
+ ]
+}

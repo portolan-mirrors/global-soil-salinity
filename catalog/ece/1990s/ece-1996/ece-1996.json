@@ -1,0 +1,272 @@
+{
+ "type": "Feature",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json",
+  "https://stac-extensions.github.io/projection/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/file/v2.1.0/schema.json",
+  "https://stac-extensions.github.io/raster/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/render/v2.0.0/schema.json",
+  "https://stac-extensions.github.io/scientific/v1.0.0/schema.json",
+  "https://stac-extensions.github.io/classification/v2.0.0/schema.json"
+ ],
+ "id": "ece-1996",
+ "collection": "ece",
+ "bbox": [
+  -179.9833,
+  -55.75,
+  179.9,
+  83.5833
+ ],
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -179.9833,
+     -55.75
+    ],
+    [
+     179.9,
+     -55.75
+    ],
+    [
+     179.9,
+     83.5833
+    ],
+    [
+     -179.9833,
+     83.5833
+    ],
+    [
+     -179.9833,
+     -55.75
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "title": "Soil salinity (ECe), 1996",
+  "description": "Electrical conductivity of the saturated soil extract (ece) for 1996, 1 km, from Zenodo record 16430116 (version 2.0). Over the 201,579,534 valid pixels: mean 1.1636 dS/m, median 0.707, 99th percentile 6.231, maximum 56.638.",
+  "datetime": null,
+  "start_datetime": "1996-01-01T00:00:00Z",
+  "end_datetime": "1996-12-31T23:59:59Z",
+  "proj:code": "EPSG:4326",
+  "proj:shape": [
+   21600,
+   43200
+  ],
+  "proj:transform": [
+   0.00833333333333333,
+   0.0,
+   -179.99999999999966,
+   0.0,
+   -0.00833333333333333,
+   89.99999999999996
+  ],
+  "gsd": 1000,
+  "gss:variable": "ECe",
+  "gss:year": 1996,
+  "renders": {
+   "default": {
+    "title": "Soil salinity (ECe): FAO salinity classes (class COG, 1 km)",
+    "assets": [
+     "classes"
+    ],
+    "colormap": {
+     "1": [
+      235,
+      232,
+      195,
+      255
+     ],
+     "2": [
+      254,
+      196,
+      79,
+      255
+     ],
+     "3": [
+      253,
+      141,
+      60,
+      255
+     ],
+     "4": [
+      227,
+      26,
+      28,
+      255
+     ],
+     "5": [
+      128,
+      0,
+      38,
+      255
+     ]
+    },
+    "nodata": 0,
+    "resampling": "nearest"
+   },
+   "continuous": {
+    "title": "Soil salinity (ECe), 0 to 8 dS/m (magma; stored integers 0 to 8000, scale 0.001)",
+    "assets": [
+     "data"
+    ],
+    "colormap_name": "magma",
+    "rescale": [
+     [
+      0,
+      8000
+     ]
+    ],
+    "nodata": 4294967295,
+    "resampling": "nearest"
+   }
+  },
+  "sci:doi": "10.5281/zenodo.16430116",
+  "sci:citation": "Wang, Tiantian (2025). Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization (Version 2.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.16430116",
+  "updated": "2025-07-26T06:21:37Z"
+ },
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "parent",
+   "href": "../catalog.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), 1990s"
+  },
+  {
+   "rel": "collection",
+   "href": "../../collection.json",
+   "type": "application/json",
+   "title": "Soil salinity (ECe), yearly 1 km maps, 1980-2024 (dS/m)"
+  },
+  {
+   "rel": "license",
+   "href": "https://creativecommons.org/licenses/by/4.0/",
+   "type": "text/html",
+   "title": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+  },
+  {
+   "rel": "via",
+   "href": "https://zenodo.org/records/16430116",
+   "type": "text/html",
+   "title": "Zenodo record 16430116 (version 2.0): Improved global soil salinity and sodicity mapping from 1980 to 2024 through Box-Cox-based sample transformation and feature optimization"
+  },
+  {
+   "rel": "cite-as",
+   "href": "https://doi.org/10.5281/zenodo.16430116",
+   "type": "text/html",
+   "title": "Dataset DOI 10.5281/zenodo.16430116 (version 2.0)"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/ece/1990s/ece-1996/ece-1996.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  }
+ ],
+ "assets": {
+  "data": {
+   "href": "./data.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "data"
+   ],
+   "title": "Soil salinity (ECe), 1996, 1 km, uint32 (COG on Source Cooperative)",
+   "description": "A lossless cloud-optimized copy of `ECe_1996.tif` in Zenodo record 16430116: the same uint32 values on the same grid (43,200 x 21,600 pixels of 30 arc-seconds, EPSG:4326), DEFLATE with the horizontal predictor, 512 px tiles, 7 averaged overviews. Multiply by 0.001 for dS/m (electrical conductivity of the saturated soil extract (ECe)); 4294967295 is nodata (sea, ice and unmapped land). GDAL reads the scale, offset, unit and nodata from the file. The band statistics are of the stored integers, over every valid pixel.",
+   "file:size": 437434819,
+   "file:checksum": "1220c932faa5bb3d78ed45662f8be258dccf3a3d2384456223a2d8ec93b49da85670",
+   "data_type": "uint32",
+   "nodata": 4294967295,
+   "raster:spatial_resolution": 1000,
+   "raster:sampling": "area",
+   "bands": [
+    {
+     "name": "ece",
+     "description": "Electrical conductivity of the saturated soil extract (ece), stored as an integer: value x 0.001 = dS/m",
+     "data_type": "uint32",
+     "nodata": 4294967295,
+     "unit": "dS/m",
+     "raster:scale": 0.001,
+     "raster:offset": 0,
+     "statistics": {
+      "minimum": 0,
+      "maximum": 56638,
+      "mean": 1163.55,
+      "stddev": 1324.51,
+      "valid_percent": 21.603
+     }
+    }
+   ]
+  },
+  "classes": {
+   "href": "./classes.tif",
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Soil salinity (ECe), 1996, FAO salinity classes, 1 km (COG)",
+   "description": "uint8, the class of each pixel of the data asset under FAO Soils Bulletin 39, Table 10: 1 to 5 (see classification:classes), 0 for nodata; the class colours are the embedded colour table. Same grid as the data, mode overviews. Made by tools/make_cogs.py; a value on a class edge belongs to the upper class.",
+   "file:size": 14356575,
+   "file:checksum": "1220d1fbb85a75b16b545acbdfba8cc020e2e9df9ebb814cb7e8ee98ea6fbd948467",
+   "data_type": "uint8",
+   "nodata": 0,
+   "raster:spatial_resolution": 1000,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "non-saline",
+     "title": "Non saline (0 to 2) dS/m",
+     "description": "Salinity effects negligible",
+     "color_hint": "EBE8C3"
+    },
+    {
+     "value": 2,
+     "name": "slightly-saline",
+     "title": "Slightly saline (2 to 4) dS/m",
+     "description": "Yields of sensitive crops may be restricted",
+     "color_hint": "FEC44F"
+    },
+    {
+     "value": 3,
+     "name": "moderately-saline",
+     "title": "Moderately saline (4 to 8) dS/m",
+     "description": "Yields of many crops are restricted",
+     "color_hint": "FD8D3C"
+    },
+    {
+     "value": 4,
+     "name": "strongly-saline",
+     "title": "Strongly saline (8 to 16) dS/m",
+     "description": "Only tolerant crops yield satisfactorily",
+     "color_hint": "E31A1C"
+    },
+    {
+     "value": 5,
+     "name": "very-strongly-saline",
+     "title": "Very strongly saline (above 16) dS/m",
+     "description": "Only a few very tolerant crops yield satisfactorily",
+     "color_hint": "800026"
+    }
+   ]
+  },
+  "source": {
+   "href": "https://zenodo.org/api/records/16430116/files/ECe_1996.tif/content",
+   "type": "image/tiff; application=geotiff",
+   "roles": [
+    "source"
+   ],
+   "title": "Zenodo's original ECe_1996.tif (striped GeoTIFF, not a COG)",
+   "description": "The upstream file the data asset was converted from, linked in place: LZW, one-row strips, no overviews. Zenodo answers cross-origin range requests but throttles heavy readers; read the data asset instead.",
+   "file:size": 460261855,
+   "file:checksum": "d5011015bb467d049b455969bfe30a583777e8"
+  }
+ }
+}

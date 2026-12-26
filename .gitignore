@@ -40,3 +40,5 @@ __pycache__/
 # Build scratch (a symlink to /scratch on the build VM) and grader reports
 work/
 grades/
+# roborev snapshots
+/.roborev/

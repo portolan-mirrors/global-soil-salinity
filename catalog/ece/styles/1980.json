@@ -1,0 +1,39 @@
+{
+ "version": 8,
+ "name": "Soil salinity (ECe), 1980, FAO salinity classes",
+ "metadata": {
+  "portolan:description": "Soil salinity (ECe) in 1980 over Esri World Light Gray, in FAO salinity classes (FAO Soils Bulletin 39, Table 10): Non saline (0 to 2) dS/m #ebe8c3, Slightly saline (2 to 4) dS/m #fec44f, Moderately saline (4 to 8) dS/m #fd8d3c, Strongly saline (8 to 16) dS/m #e31a1c, Very strongly saline (above 16) dS/m #800026. Every zoom draws the 1 km class COG on Source Cooperative, in its embedded colour table. No data is transparent. Needs maplibre-cog-protocol for cog:// sources."
+ },
+ "sources": {
+  "basemap": {
+   "type": "raster",
+   "tileSize": 256,
+   "attribution": "Esri, HERE, Garmin, (c) OpenStreetMap contributors",
+   "tiles": [
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+   ]
+  },
+  "classes": {
+   "type": "raster",
+   "tileSize": 256,
+   "url": "cog://https://data.source.coop/portolan-mirrors/global-soil-salinity/ece/1980s/ece-1980/classes.tif",
+   "attribution": "Wang, T. (2025), global soil salinity and sodicity maps (Zenodo), CC BY 4.0"
+  }
+ },
+ "layers": [
+  {
+   "id": "basemap",
+   "type": "raster",
+   "source": "basemap"
+  },
+  {
+   "id": "classes",
+   "type": "raster",
+   "source": "classes",
+   "paint": {
+    "raster-resampling": "nearest",
+    "raster-opacity": 0.9
+   }
+  }
+ ]
+}

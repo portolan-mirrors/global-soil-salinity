@@ -1,0 +1,121 @@
+{
+ "type": "Catalog",
+ "stac_version": "1.1.0",
+ "stac_extensions": [
+  "https://schemas.portolan-sdi.org/portolan/v0.3.0/schema.json"
+ ],
+ "id": "esp-1990s",
+ "title": "Soil sodicity (ESP), 1990s",
+ "description": "The 10 yearly maps of soil sodicity (ESP) for 1990 to 1999. Read the [agent guide](AGENTS.md) before you script reads.",
+ "updated": "2025-07-26T06:21:37Z",
+ "links": [
+  {
+   "rel": "root",
+   "href": "../../catalog.json",
+   "type": "application/json",
+   "title": "Global soil salinity and sodicity, 1980-2024"
+  },
+  {
+   "rel": "parent",
+   "href": "../collection.json",
+   "type": "application/json",
+   "title": "Soil sodicity (ESP), yearly 1 km maps, 1980-2024 (%)"
+  },
+  {
+   "rel": "describedby",
+   "href": "./README.md",
+   "type": "text/markdown",
+   "title": "Decade README"
+  },
+  {
+   "rel": "agents",
+   "href": "./AGENTS.md",
+   "type": "text/markdown",
+   "title": "Decade agent guide"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1990/esp-1990.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1990"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1991/esp-1991.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1991"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1992/esp-1992.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1992"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1993/esp-1993.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1993"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1994/esp-1994.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1994"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1995/esp-1995.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1995"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1996/esp-1996.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1996"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1997/esp-1997.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1997"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1998/esp-1998.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1998"
+  },
+  {
+   "rel": "item",
+   "href": "./esp-1999/esp-1999.json",
+   "type": "application/geo+json",
+   "title": "Soil sodicity (ESP), 1999"
+  },
+  {
+   "rel": "alternate",
+   "href": "https://browser.portolan-sdi.org/#/external/data.source.coop/portolan-mirrors/global-soil-salinity/esp/1990s/catalog.json",
+   "type": "text/html",
+   "title": "Open in the data browser"
+  },
+  {
+   "rel": "vcs",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Source repository"
+  },
+  {
+   "rel": "issues",
+   "href": "https://github.com/portolan-mirrors/global-soil-salinity/issues",
+   "type": "text/html",
+   "title": "Report a problem"
+  },
+  {
+   "rel": "about",
+   "href": "https://source.coop/portolan-mirrors/global-soil-salinity",
+   "type": "text/html",
+   "title": "Hosting repository on Source Cooperative"
+  }
+ ]
+}
