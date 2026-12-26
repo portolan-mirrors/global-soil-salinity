@@ -229,6 +229,63 @@
     }
    ]
   },
+  "web-classes": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Class COG in Web Mercator for the styles (styled years)",
+   "proj:code": "EPSG:3857",
+   "data_type": "uint8",
+   "nodata": 0,
+   "classification:classes": [
+    {
+     "value": 1,
+     "name": "non-saline",
+     "title": "Non saline (0 to < 2 dS/m)",
+     "description": "Salinity effects negligible",
+     "color_hint": "EBE8C3"
+    },
+    {
+     "value": 2,
+     "name": "slightly-saline",
+     "title": "Slightly saline (2 to < 4 dS/m)",
+     "description": "Yields of sensitive crops may be restricted",
+     "color_hint": "FEC44F"
+    },
+    {
+     "value": 3,
+     "name": "moderately-saline",
+     "title": "Moderately saline (4 to < 8 dS/m)",
+     "description": "Yields of many crops are restricted",
+     "color_hint": "FD8D3C"
+    },
+    {
+     "value": 4,
+     "name": "strongly-saline",
+     "title": "Strongly saline (8 to < 16 dS/m)",
+     "description": "Only tolerant crops yield satisfactorily",
+     "color_hint": "E31A1C"
+    },
+    {
+     "value": 5,
+     "name": "very-strongly-saline",
+     "title": "Very strongly saline (≥ 16 dS/m)",
+     "description": "Only a few very tolerant crops yield satisfactorily",
+     "color_hint": "800026"
+    }
+   ]
+  },
+  "web-values": {
+   "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+   "roles": [
+    "visual"
+   ],
+   "title": "Data COG in Web Mercator for the styles (newest year)",
+   "proj:code": "EPSG:3857",
+   "data_type": "uint32",
+   "nodata": 4294967295
+  },
   "source": {
    "type": "image/tiff; application=geotiff",
    "roles": [
